@@ -253,7 +253,16 @@ function checkFit(trimmed = 0) {
     page.append(h("div", { class: "overflow-line" }, h("span", {}, "page 1 ends here")));
   }
 }
+function fitPreview() {
+  const wrap = $(".preview-wrap"), sc = $(".page-scale"), page = $("#resume");
+  if (!wrap || !sc) return;
+  const avail = wrap.clientWidth - 48, natural = page.offsetWidth;
+  const s = Math.min(1, avail / natural);
+  sc.style.transform = s < 1 ? `scale(${s})` : "";
+  sc.style.height = s < 1 ? page.offsetHeight * s + "px" : "";
+}
 function render() {
+  fitPreview();
   const limits = {};
   renderResume(limits);
   let trimmed = 0;
@@ -270,6 +279,7 @@ function render() {
   }
   LAST_LIMITS = limits;
   checkFit(trimmed);
+  fitPreview();
 }
 
 /* ---------------- Generate tab ---------------- */
@@ -437,7 +447,7 @@ function renderExpTab() {
   DATA.experience.forEach((job, ji) => {
     const bullets = h("div");
     job.bullets.forEach((b, bi) => {
-      const ta = h("textarea", { rows: 2 }); ta.value = b.text;
+      const ta = h("textarea", { rows: 3 }); ta.value = b.text;
       ta.addEventListener("input", () => { b.text = ta.value; changed(); });
       const pr = h("input", { type: "number", min: 0, max: 5, value: b.priority ?? 2 });
       pr.addEventListener("input", () => { b.priority = Number(pr.value); changed(); });
@@ -543,12 +553,31 @@ async function saveToGitHub() {
   } catch (e) { msg.textContent = "Could not save: " + e.message; }
 }
 
+/* ---------------- Resizable sidebar ---------------- */
+function initResizer() {
+  const layout = $(".layout"), bar = $("#resizer"); if (!bar) return;
+  const clamp = (w) => Math.max(320, Math.min(w, window.innerWidth * 0.75));
+  const set = (w) => { layout.style.setProperty("--side", clamp(w) + "px"); };
+  try { const w = Number(localStorage.getItem("rs.side")); if (w) set(w); } catch {}
+  let dragging = false;
+  bar.addEventListener("pointerdown", (e) => { dragging = true; bar.setPointerCapture(e.pointerId); bar.classList.add("drag"); document.body.classList.add("resizing"); });
+  bar.addEventListener("pointermove", (e) => { if (dragging) { set(e.clientX - layout.getBoundingClientRect().left); fitPreview(); } });
+  const stop = () => {
+    if (!dragging) return; dragging = false; bar.classList.remove("drag"); document.body.classList.remove("resizing");
+    try { localStorage.setItem("rs.side", parseInt(getComputedStyle(layout).getPropertyValue("--side"))); } catch {}
+    requestAnimationFrame(render);
+  };
+  bar.addEventListener("pointerup", stop); bar.addEventListener("pointercancel", stop);
+  bar.addEventListener("dblclick", () => { layout.style.removeProperty("--side"); try { localStorage.removeItem("rs.side"); } catch {} requestAnimationFrame(render); });
+}
+
 /* ---------------- App init ---------------- */
 function renderAllEditors() { syncGenerateInputs(); renderSkillsTab(); renderExpTab(); renderTechTab(); renderProfileTab(); render(); }
 let appWired = false;
 function initApp() {
   renderAllEditors(); loadGhSettings(); setSaveState("Loaded");
   if (appWired) return; appWired = true;
+  initResizer();
   $$(".tab").forEach((b) => b.addEventListener("click", () => {
     $$(".tab").forEach((x) => x.classList.toggle("active", x === b));
     $$(".tabpane").forEach((p) => (p.hidden = p.id !== "tab-" + b.dataset.tab));
