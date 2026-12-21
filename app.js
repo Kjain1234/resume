@@ -115,7 +115,9 @@ function pickBullets(job, limit) {
   const pinned = scored.filter((x) => x.b.pinned);
   const rest = scored.filter((x) => !x.b.pinned).sort((a, b) => b.score - a.score || a.i - b.i);
   const max = Math.max(limit ?? job.maxBullets ?? 4, pinned.length);
-  return [...pinned, ...rest].slice(0, max).sort((a, b) => a.i - b.i).map((x) => x.b);
+  const rank = (x) => (x.b.position === "top" ? 0 : x.b.position === "bottom" ? 2 : 1);
+  return [...pinned, ...rest].slice(0, max)
+    .sort((a, b) => rank(a) - rank(b) || b.score - a.score || a.i - b.i).map((x) => x.b);
 }
 function skillLines() {
   const cats = [...DATA.skillCategoryOrder];
@@ -219,18 +221,29 @@ function applyPreset(i) {
   if (p.showTrailhead != null) DATA.ui.showTrailhead = p.showTrailhead;
   syncGenerateInputs(); render(); saveSoon();
 }
+function weightSlider(label, ids) {
+  const cur = Math.max(...ids.map(W));
+  const val = h("span", {}, String(cur));
+  const r = h("input", { type: "range", min: 0, max: 5, step: 1, value: cur, "aria-label": label });
+  r.addEventListener("input", () => {
+    for (const id of ids) DATA.ui.weights[id] = Number(r.value);
+    val.textContent = r.value;
+    DATA.ui.preset = -1; $("#preset-select").value = -1;
+    if (!DATA.ui.headlineManual) { DATA.ui.headline = autoHeadline(); $("#headline").value = DATA.ui.headline; }
+    render(); saveSoon();
+  });
+  return h("div", { class: "weight" }, h("label", {}, label), r, val);
+}
 function renderWeights() {
   const box = $("#weights"); box.innerHTML = "";
-  for (const t of DATA.technologies) {
-    const val = h("span", {}, String(W(t.id)));
-    const r = h("input", { type: "range", min: 0, max: 5, step: 1, value: W(t.id), "aria-label": t.name });
-    r.addEventListener("input", () => {
-      DATA.ui.weights[t.id] = Number(r.value); val.textContent = r.value;
-      DATA.ui.preset = -1; $("#preset-select").value = -1;
-      if (!DATA.ui.headlineManual) { DATA.ui.headline = autoHeadline(); $("#headline").value = DATA.ui.headline; }
-      render(); saveSoon();
-    });
-    box.append(h("div", { class: "weight" }, h("label", {}, t.name), r, val));
+  const areas = (DATA.focusAreas || []).map((a) => ({ ...a, techs: a.techs.filter((id) => DATA.technologies.some((t) => t.id === id)) })).filter((a) => a.techs.length);
+  const used = new Set(areas.flatMap((a) => a.techs));
+  for (const a of areas) box.append(weightSlider(a.name, a.techs));
+  const others = DATA.technologies.filter((t) => !used.has(t.id));
+  if (others.length) {
+    const more = h("details", { class: "more" }, h("summary", { class: "small" }, "More technologies"));
+    for (const t of others) more.append(weightSlider(t.name, [t.id]));
+    box.append(more);
   }
 }
 function syncGenerateInputs() {
@@ -326,12 +339,32 @@ function addSkill() {
 }
 
 /* ---------------- Experience tab ---------------- */
+function autoTag(text) {
+  const t = String(text || "").toLowerCase();
+  return DATA.technologies.filter((tech) => [tech.name, ...(tech.keywords || [])]
+    .some((k) => k && kwRegex(k.toLowerCase()).test(t))).map((tech) => tech.id);
+}
+function renderBulkAdd() {
+  const sel = $("#wp-job"); const cur = sel.value; sel.innerHTML = "";
+  DATA.experience.forEach((j) => sel.append(h("option", { value: j.id }, `${j.company} (${j.title})`)));
+  if (cur) sel.value = cur;
+}
+function bulkAdd() {
+  const job = DATA.experience.find((j) => j.id === $("#wp-job").value); if (!job) return;
+  const lines = $("#wp-text").value.split("\n").map((l) => l.replace(/^[\s\u2022*\-\d.)]+/, "").trim()).filter((l) => l.length > 3);
+  if (!lines.length) return;
+  for (const text of lines) job.bullets.push({ text, techs: autoTag(text), priority: 2 });
+  $("#wp-text").value = "";
+  $("#wp-msg").textContent = `Added ${lines.length} point${lines.length > 1 ? "s" : ""} to ${job.company}, tagged automatically. Check the tags below.`;
+  changed(); renderExpTab();
+}
 function field(obj, key, label, attrs = {}) {
   const inp = h("input", { value: obj[key] ?? "", placeholder: label, title: label, ...attrs });
   inp.addEventListener("input", () => { obj[key] = attrs.type === "number" ? Number(inp.value) : inp.value; changed(); });
   return inp;
 }
 function renderExpTab() {
+  renderBulkAdd();
   const list = $("#exp-list"); list.innerHTML = "";
   DATA.experience.forEach((job, ji) => {
     const bullets = h("div");
@@ -342,10 +375,13 @@ function renderExpTab() {
       pr.addEventListener("input", () => { b.priority = Number(pr.value); changed(); });
       const pin = h("input", { type: "checkbox" }); pin.checked = !!b.pinned;
       pin.addEventListener("change", () => { b.pinned = pin.checked; changed(); });
-      const up = h("button", { class: "icon", title: "Move up", onclick: () => { if (bi > 0) { [job.bullets[bi - 1], job.bullets[bi]] = [job.bullets[bi], job.bullets[bi - 1]]; changed(); renderExpTab(); } } }, "\u2191");
       const del = h("button", { class: "icon danger", title: "Delete bullet", onclick: () => { if (confirm("Delete this bullet?")) { job.bullets.splice(bi, 1); changed(); renderExpTab(); } } }, "\u00d7");
+      const pos = h("select", { title: "Position" }, h("option", { value: "" }, "By relevance"), h("option", { value: "top" }, "Always first"), h("option", { value: "bottom" }, "Always last"));
+      pos.value = b.position || ""; pos.style.width = "auto";
+      pos.addEventListener("change", () => { b.position = pos.value || undefined; changed(); });
+      const auto = h("button", { class: "icon", title: "Tag automatically from the text", onclick: () => { b.techs = autoTag(b.text); changed(); renderExpTab(); } }, "Auto-tag");
       bullets.append(h("div", { class: "item" }, ta,
-        h("div", { class: "meta" }, h("label", {}, "Priority ", pr), h("label", { class: "check" }, pin, "Always show"), up, del),
+        h("div", { class: "meta" }, h("label", {}, "Priority ", pr), h("label", { class: "check" }, pin, "Always show"), pos, auto, del),
         techChips(b.techs ||= [], changed)));
     });
     const addB = h("button", { class: "ghost", onclick: () => { job.bullets.push({ text: "New achievement", techs: [], priority: 2 }); changed(); renderExpTab(); } }, "Add bullet");
@@ -468,6 +504,13 @@ function initApp() {
   $("#jd-clear").addEventListener("click", () => { $("#jd").value = ""; DATA.ui.jd = ""; $("#jd-result").innerHTML = ""; saveSoon(); });
   $("#skill-add").addEventListener("click", addSkill);
   $("#skill-name").addEventListener("keydown", (e) => { if (e.key === "Enter") addSkill(); });
+  $("#wp-add").addEventListener("click", bulkAdd);
+  $("#wp-retag").addEventListener("click", () => {
+    let n = 0;
+    for (const j of DATA.experience) for (const b of j.bullets) if (!b.techs?.length && !b.position) { const t = autoTag(b.text); if (t.length) { b.techs = t; n++; } }
+    $("#wp-msg").textContent = n ? `Tagged ${n} untagged point${n > 1 ? "s" : ""}.` : "No untagged points found.";
+    changed(); renderExpTab();
+  });
   $("#exp-add").addEventListener("click", () => { DATA.experience.unshift({ id: "job" + Date.now(), company: "New company", title: DATA.profile.title, dates: "Month YYYY \u2013 Present", location: DATA.profile.location, maxBullets: 4, bullets: [] }); changed(); renderExpTab(); });
   $("#tech-add").addEventListener("click", addTech);
   $("#cert-add").addEventListener("click", () => { const n = $("#cert-name").value.trim(); if (!n) return; DATA.certifications.push({ name: n, group: $("#cert-group").value, techs: [] }); $("#cert-name").value = ""; changed(); renderProfileTab(); });

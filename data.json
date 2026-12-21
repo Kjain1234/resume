@@ -67,7 +67,14 @@
         "bots",
         "knowledge",
         "entitlements",
-        "contact center"
+        "contact center",
+        "case",
+        "email-to-case",
+        "web-to-case",
+        "escalation",
+        "assignment rules",
+        "live agent",
+        "chat"
       ],
       "product": true,
       "summaryName": "Service Cloud"
@@ -227,7 +234,8 @@
           "text": "Delivered solutions for 6+ US clients across Revenue Cloud, CPQ, Experience Cloud and Salesforce Scheduler flows.",
           "techs": [],
           "priority": 5,
-          "pinned": true
+          "pinned": true,
+          "position": "top"
         },
         {
           "text": "Shipped 20+ production releases on Revenue Cloud Advanced: order activation, pricing hooks, quote PDFs and renewals.",
@@ -479,7 +487,8 @@
           "text": "Received multiple client appreciations and LinkedIn skill endorsements from clients.",
           "techs": [],
           "priority": 5,
-          "pinned": true
+          "pinned": true,
+          "position": "bottom"
         },
         {
           "text": "Set up Copado DevOps pipelines with approvers, branches and Apex validation for deployments across multiple orgs.",
@@ -952,5 +961,44 @@
       }
     }
   ],
-  "updatedAt": "2026-12-21T13:59:11.097086Z"
+  "updatedAt": "2026-12-21T13:59:11.097086Z",
+  "focusAreas": [
+    {
+      "name": "Revenue Cloud",
+      "techs": [
+        "rca"
+      ]
+    },
+    {
+      "name": "CPQ",
+      "techs": [
+        "cpq"
+      ]
+    },
+    {
+      "name": "Service Cloud",
+      "techs": [
+        "service"
+      ]
+    },
+    {
+      "name": "Experience Cloud",
+      "techs": [
+        "experience"
+      ]
+    },
+    {
+      "name": "Integrations",
+      "techs": [
+        "integrations"
+      ]
+    },
+    {
+      "name": "DevOps & Copado",
+      "techs": [
+        "devops",
+        "copado"
+      ]
+    }
+  ]
 }

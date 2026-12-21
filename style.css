@@ -99,3 +99,5 @@ button.icon { padding: 2px 8px; }
 
 .filebtn { display:inline-block; border:1px solid #cfd3d8; border-radius:6px; padding:7px 12px; cursor:pointer; background:#fff; }
 .filebtn:hover { background:#f0f2f5; }
+.more { margin-top: 6px; } .more summary { cursor: pointer; color: var(--accent); margin: 4px 0; }
+.item .meta select { width: auto; padding: 3px 6px; margin: 0; font-size: 12px; }

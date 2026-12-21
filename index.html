@@ -16,7 +16,7 @@
     <nav>
       <button data-tab="generate" class="tab active">Generate</button>
       <button data-tab="skills" class="tab">Skills</button>
-      <button data-tab="bullets" class="tab">Experience</button>
+      <button data-tab="bullets" class="tab">Work points</button>
       <button data-tab="techs" class="tab">Technologies</button>
       <button data-tab="profile" class="tab">Profile</button>
       <button data-tab="data" class="tab">Save and sync</button>
@@ -38,7 +38,7 @@
         <textarea id="jd" rows="6" placeholder="Paste the job posting here, then click Match."></textarea>
         <div class="row"><button id="jd-match" class="primary">Match to posting</button><button id="jd-clear" class="ghost">Clear</button></div>
         <div id="jd-result" class="small"></div>
-        <h2>Technology weights <span class="muted small">0 hides, 5 is the focus</span></h2>
+        <h2>Focus <span class="muted small">0 hides, 5 is the main focus</span></h2>
         <div id="weights"></div>
         <h2>Headline and summary</h2>
         <label class="small">Headline</label>
@@ -65,7 +65,14 @@
 
       <!-- Bullets -->
       <div class="tabpane" id="tab-bullets" hidden>
-        <p class="muted small">Write each achievement once and tag it with technologies. The generator picks the best ones for each role. Bullets marked Always show are always included, and priority breaks ties. Chosen bullets appear in the order listed here.</p>
+        <h2>Add work points</h2>
+        <p class="muted small">Paste one point per line. Each one is tagged with its cloud automatically, and the generator uses it whenever that cloud is weighted.</p>
+        <select id="wp-job"></select>
+        <textarea id="wp-text" rows="5" placeholder="e.g. Configured Omni-Channel routing and case escalation rules for support teams"></textarea>
+        <div class="row wrap"><button id="wp-add" class="primary">Add and auto-tag</button><button id="wp-retag" class="ghost">Auto-tag all untagged points</button></div>
+        <p id="wp-msg" class="small"></p>
+        <h2>Your work points</h2>
+        <p class="muted small">Edit any point or its tags. The most relevant points for the chosen cloud appear first, unless set to Always first or Always last.</p>
         <div id="exp-list"></div>
         <button id="exp-add" class="ghost">Add a job</button>
       </div>
