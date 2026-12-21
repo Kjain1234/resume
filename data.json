@@ -67,14 +67,7 @@
         "bots",
         "knowledge",
         "entitlements",
-        "contact center",
-        "case",
-        "email-to-case",
-        "web-to-case",
-        "escalation",
-        "assignment rules",
-        "live agent",
-        "chat"
+        "contact center"
       ],
       "product": true,
       "summaryName": "Service Cloud"
@@ -234,8 +227,7 @@
           "text": "Delivered solutions for 6+ US clients across Revenue Cloud, CPQ, Experience Cloud and Salesforce Scheduler flows.",
           "techs": [],
           "priority": 5,
-          "pinned": true,
-          "position": "top"
+          "pinned": true
         },
         {
           "text": "Shipped 20+ production releases on Revenue Cloud Advanced: order activation, pricing hooks, quote PDFs and renewals.",
@@ -264,7 +256,7 @@
           "priority": 3
         },
         {
-          "text": "Built integrations with PandaDoc, DocuSign and ERP systems via MuleSoft, with 83%+ test coverage.",
+          "text": "Built integrations with PandaDoc, DocuSign and ERP systems via MuleSoft",
           "techs": [
             "integrations",
             "apex"
@@ -272,15 +264,7 @@
           "priority": 3
         },
         {
-          "text": "Bulkified order validation to 5 SOQL queries for any order volume and moved large-quote processing to queueable Apex.",
-          "techs": [
-            "apex",
-            "rca"
-          ],
-          "priority": 1
-        },
-        {
-          "text": "Delivered 13 production enhancements for a Salesforce CPQ client across quoting, order validation and payments.",
+          "text": "Delivered multiple production enhancements for a Salesforce CPQ client across quoting, order validation, and payments.",
           "techs": [
             "cpq",
             "apex",
@@ -289,22 +273,7 @@
           "priority": 1
         },
         {
-          "text": "Deployed releases with Salesforce CLI and Change Sets, including a 218-component release validated with 69/69 tests passing.",
-          "techs": [
-            "devops"
-          ],
-          "priority": 2
-        },
-        {
-          "text": "Raised legacy Apex test coverage from 24% to 92% and from 15% to 100%.",
-          "techs": [
-            "apex",
-            "devops"
-          ],
-          "priority": 1
-        },
-        {
-          "text": "Built Experience Cloud and Salesforce Scheduler booking flows with guest-user access hardening, live in production.",
+          "text": "Built Experience Cloud and Salesforce Scheduler booking flows with guest-user access hardening.",
           "techs": [
             "experience",
             "flows"
@@ -364,6 +333,35 @@
             "data"
           ],
           "priority": 1
+        },
+        {
+          "text": "Designed and implemented Web-to-Case functionality to automate case creation from customer-facing web forms.",
+          "techs": [
+            "service",
+            "apex",
+            "admin"
+          ],
+          "priority": 3
+        },
+        {
+          "text": "Developed custom Apex logic to process incoming emails, categorize cases and assign them to appropriate support queues.",
+          "techs": [
+            "service",
+            "apex",
+            "admin"
+          ],
+          "priority": 2
+        },
+        {
+          "text": "Managed Salesforce deployments using Copado, ensuring smooth migration of metadata from development to production environments.",
+          "techs": [
+            "copado",
+            "devops",
+            "admin",
+            "data"
+          ],
+          "priority": 4,
+          "pinned": false
         }
       ]
     },
@@ -393,7 +391,7 @@
           "priority": 3
         },
         {
-          "text": "Handled Salesforce administration: users, permission sets, Flows and validation rules.",
+          "text": "Handled Salesforce administration: Users, Permission Sets, Flows, and Validation Rules.",
           "techs": [
             "admin",
             "flows"
@@ -448,6 +446,25 @@
             "copado"
           ],
           "priority": 1
+        },
+        {
+          "text": "Implemented Email-to-Case functionality to automate case creation and email communication between customers and support agents.",
+          "techs": [
+            "service",
+            "apex",
+            "flows"
+          ],
+          "priority": 3
+        },
+        {
+          "text": "Utilized Copado for version control, user story management, metadata commits, and automated deployments.",
+          "techs": [
+            "copado",
+            "devops",
+            "data",
+            "admin"
+          ],
+          "priority": 1
         }
       ]
     },
@@ -487,8 +504,7 @@
           "text": "Received multiple client appreciations and LinkedIn skill endorsements from clients.",
           "techs": [],
           "priority": 5,
-          "pinned": true,
-          "position": "bottom"
+          "pinned": true
         },
         {
           "text": "Set up Copado DevOps pipelines with approvers, branches and Apex validation for deployments across multiple orgs.",
@@ -758,14 +774,17 @@
       "name": "Git",
       "category": "Tools",
       "techs": [
-        "devops"
+        "devops",
+        "data"
       ]
     },
     {
       "name": "Copado",
       "category": "Tools",
       "techs": [
-        "copado"
+        "copado",
+        "devops",
+        "data"
       ]
     },
     {
@@ -855,7 +874,14 @@
     {
       "group": "Salesforce",
       "name": "Platform Foundations",
-      "techs": []
+      "techs": [
+        "sales",
+        "experience",
+        "lwc",
+        "apex",
+        "flows",
+        "integrations"
+      ]
     },
     {
       "group": "Other",
@@ -961,44 +987,28 @@
       }
     }
   ],
-  "updatedAt": "2026-12-21T13:59:11.097086Z",
-  "focusAreas": [
-    {
-      "name": "Revenue Cloud",
-      "techs": [
-        "rca"
-      ]
+  "updatedAt": "2026-12-21T22:28:12.809Z",
+  "ui": {
+    "weights": {
+      "rca": 1,
+      "cpq": 1,
+      "service": 5,
+      "sales": 2,
+      "experience": 4,
+      "apex": 4,
+      "lwc": 4,
+      "flows": 4,
+      "integrations": 4,
+      "copado": 5,
+      "devops": 2,
+      "data": 2,
+      "admin": 3
     },
-    {
-      "name": "CPQ",
-      "techs": [
-        "cpq"
-      ]
-    },
-    {
-      "name": "Service Cloud",
-      "techs": [
-        "service"
-      ]
-    },
-    {
-      "name": "Experience Cloud",
-      "techs": [
-        "experience"
-      ]
-    },
-    {
-      "name": "Integrations",
-      "techs": [
-        "integrations"
-      ]
-    },
-    {
-      "name": "DevOps & Copado",
-      "techs": [
-        "devops",
-        "copado"
-      ]
-    }
-  ]
+    "preset": -1,
+    "headline": "Senior Salesforce Developer | Service Cloud | Copado",
+    "summary": "Salesforce Developer with {years} years of experience delivering Service Cloud, Experience Cloud and integration solutions for US clients. Strong in Apex, LWC and Flows, from case management and bots to production deployment.",
+    "showTrailhead": true,
+    "headlineManual": false,
+    "autoFit": false
+  }
 }
