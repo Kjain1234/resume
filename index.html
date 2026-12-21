@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Resume Studio</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Lock screen -->
+<section id="lock" class="lock">
+  <div class="lock-card">
+    <h1>Resume Studio</h1>
+    <p class="muted" id="lock-msg">Enter your passphrase to unlock your resume data.</p>
+    <form id="unlock-form">
+      <input type="password" id="pass" placeholder="Passphrase" autocomplete="current-password" required>
+      <button type="submit" class="primary">Unlock</button>
+    </form>
+    <p class="error" id="lock-error"></p>
+    <details id="setup">
+      <summary>First-time setup or restore from a file</summary>
+      <p class="muted">Pick your <code>resume-data.json</code> (or an exported <code>data.enc.json</code>) and choose a passphrase. Nothing leaves your browser.</p>
+      <input type="file" id="setup-file" accept=".json,application/json">
+      <input type="password" id="setup-pass" placeholder="Choose a passphrase (12+ characters)" autocomplete="new-password">
+      <input type="password" id="setup-pass2" placeholder="Repeat passphrase" autocomplete="new-password">
+      <button id="setup-go" class="primary">Set up</button>
+      <p class="error" id="setup-error"></p>
+    </details>
+  </div>
+</section>
+
+<!-- App -->
+<section id="app" class="app" hidden>
+  <header class="topbar">
+    <strong>Resume Studio</strong>
+    <nav>
+      <button data-tab="generate" class="tab active">Generate</button>
+      <button data-tab="skills" class="tab">Skills</button>
+      <button data-tab="bullets" class="tab">Experience</button>
+      <button data-tab="techs" class="tab">Technologies</button>
+      <button data-tab="profile" class="tab">Profile</button>
+      <button data-tab="data" class="tab">Save and sync</button>
+    </nav>
+    <span id="save-state" class="muted small"></span>
+    <button id="lock-btn" class="ghost">Lock</button>
+  </header>
+
+  <div class="layout">
+    <aside class="panel">
+      <!-- Generate -->
+      <div class="tabpane" id="tab-generate">
+        <h2>Role preset</h2>
+        <div class="row">
+          <select id="preset-select"></select>
+          <button id="preset-save" class="ghost" title="Save current weights as a preset">Save as preset</button>
+          <button id="preset-delete" class="ghost danger" title="Delete selected preset">Delete</button>
+        </div>
+        <h2>Paste a job description</h2>
+        <textarea id="jd" rows="6" placeholder="Paste the job posting here, then click Match."></textarea>
+        <div class="row"><button id="jd-match" class="primary">Match to posting</button><button id="jd-clear" class="ghost">Clear</button></div>
+        <div id="jd-result" class="small"></div>
+        <h2>Technology weights <span class="muted small">0 hides, 5 is the focus</span></h2>
+        <div id="weights"></div>
+        <h2>Headline and summary</h2>
+        <label class="small">Headline</label>
+        <input id="headline" type="text">
+        <label class="small">Summary <span class="muted">({years} and {top3} fill in automatically)</span></label>
+        <textarea id="summary" rows="4"></textarea>
+        <label class="check"><input type="checkbox" id="opt-trailhead" checked> Show Trailhead line</label>
+      </div>
+
+      <!-- Skills -->
+      <div class="tabpane" id="tab-skills" hidden>
+        <h2>Add a skill</h2>
+        <input id="skill-name" type="text" placeholder="e.g. Agentforce">
+        <div class="row">
+          <input id="skill-cat" list="cat-list" placeholder="Category (e.g. Salesforce)">
+          <datalist id="cat-list"></datalist>
+        </div>
+        <div id="skill-techs" class="chips"></div>
+        <button id="skill-add" class="primary">Add skill</button>
+        <h2>Your skills</h2>
+        <div id="skill-list"></div>
+      </div>
+
+      <!-- Bullets -->
+      <div class="tabpane" id="tab-bullets" hidden>
+        <p class="muted small">Write each achievement once and tag it with technologies. The generator picks the best ones for each role. Bullets marked Always show are always included, and priority breaks ties. Chosen bullets appear in the order listed here.</p>
+        <div id="exp-list"></div>
+        <button id="exp-add" class="ghost">Add a job</button>
+      </div>
+
+      <!-- Technologies -->
+      <div class="tabpane" id="tab-techs" hidden>
+        <p class="muted small">Technologies drive the weight sliders. Keywords are used to match job postings.</p>
+        <div id="tech-list"></div>
+        <h2>Add a technology</h2>
+        <input id="tech-name" placeholder="Name (e.g. Agentforce)">
+        <input id="tech-kw" placeholder="Keywords, comma separated (e.g. agentforce, prompt builder, ai agents)">
+        <button id="tech-add" class="primary">Add technology</button>
+      </div>
+
+      <!-- Profile -->
+      <div class="tabpane" id="tab-profile" hidden>
+        <div id="profile-form"></div>
+        <h2>Certifications</h2>
+        <div id="cert-list"></div>
+        <div class="row"><input id="cert-name" placeholder="Certification name"><select id="cert-group"><option>Salesforce</option><option>Other</option></select></div>
+        <button id="cert-add" class="ghost">Add certification</button>
+        <h2>Education</h2>
+        <div id="edu-list"></div>
+      </div>
+
+      <!-- Data -->
+      <div class="tabpane" id="tab-data" hidden>
+        <h2>Where your data lives</h2>
+        <p class="small">Every change is saved encrypted in this browser automatically. To keep it on GitHub (and on other devices), save it to your repo below. The file stays encrypted, so only your passphrase can open it.</p>
+        <h2>Save to GitHub</h2>
+        <input id="gh-repo" placeholder="owner/repo (e.g. kashishjain/resume)">
+        <input id="gh-token" type="password" placeholder="Fine-grained token (Contents: read and write, this repo only)">
+        <label class="check"><input type="checkbox" id="gh-remember"> Remember token on this device (stored encrypted)</label>
+        <button id="gh-save" class="primary">Save data.enc.json to GitHub</button>
+        <p id="gh-msg" class="small"></p>
+        <h2>Files</h2>
+        <div class="row wrap">
+          <button id="export-enc" class="ghost">Download encrypted backup</button>
+          <button id="export-plain" class="ghost">Download readable JSON</button>
+        </div>
+        <h2>Passphrase</h2>
+        <input id="newpass" type="password" placeholder="New passphrase (12+ characters)" autocomplete="new-password">
+        <button id="change-pass" class="ghost">Change passphrase</button>
+        <p id="pass-msg" class="small"></p>
+      </div>
+    </aside>
+
+    <main class="preview-wrap">
+      <div class="preview-bar">
+        <span id="fit" class="badge"></span>
+        <button id="download" class="primary">Download PDF</button>
+      </div>
+      <p class="muted small hint">In the print window, choose <b>Save as PDF</b> as the destination. The PDF has real, selectable text, which applicant tracking systems need.</p>
+      <div class="page-scale"><article id="resume" class="page"></article></div>
+    </main>
+  </div>
+</section>
+
+<script src="app.js"></script>
+</body>
+</html>

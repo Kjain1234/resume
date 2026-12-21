@@ -1,0 +1,98 @@
+[hidden] { display: none !important; }
+@font-face { font-family: "ResumeSans"; src: url("fonts/Carlito-Regular.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "ResumeSans"; src: url("fonts/Carlito-Bold.ttf"); font-weight: 700; font-style: normal; }
+@font-face { font-family: "ResumeSans"; src: url("fonts/Carlito-Italic.ttf"); font-weight: 400; font-style: italic; }
+
+:root {
+  --accent: #1F4E79; --ink: #1a1a1a; --muted: #6b6b6b; --line: #e3e3e3;
+  --bg: #f4f5f7; --panel: #ffffff; --danger: #b42318;
+  --ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--ui); color: var(--ink); background: var(--bg); font-size: 14px; }
+h1 { margin: 0 0 6px; font-size: 22px; }
+h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--accent); margin: 20px 0 8px; }
+.muted { color: var(--muted); } .small { font-size: 12px; } .error { color: var(--danger); font-size: 12px; min-height: 1em; }
+input[type=text], input:not([type]), input[type=password], select, textarea {
+  width: 100%; padding: 8px 10px; border: 1px solid #cfd3d8; border-radius: 6px; font: inherit; background: #fff; margin: 3px 0;
+}
+textarea { resize: vertical; }
+button { font: inherit; border-radius: 6px; padding: 7px 12px; cursor: pointer; border: 1px solid #cfd3d8; background: #fff; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.ghost:hover { background: #f0f2f5; }
+button.danger { color: var(--danger); }
+button.icon { padding: 2px 8px; }
+.row { display: flex; gap: 6px; align-items: center; margin: 4px 0; }
+.row.wrap { flex-wrap: wrap; }
+.row > select, .row > input { flex: 1; }
+.check { display: flex; gap: 6px; align-items: center; font-size: 13px; margin: 8px 0; }
+.check input { width: auto; }
+
+/* Lock */
+.lock { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+.lock-card { background: var(--panel); padding: 28px; border-radius: 12px; width: min(440px, 100%); box-shadow: 0 6px 30px rgba(0,0,0,.08); }
+.lock-card form { display: flex; gap: 8px; margin-top: 12px; }
+.lock-card details { margin-top: 16px; } .lock-card summary { cursor: pointer; color: var(--accent); }
+.lock-card details > * { margin-top: 8px; }
+
+/* App */
+.topbar { display: flex; align-items: center; gap: 14px; padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; flex-wrap: wrap; }
+.topbar nav { display: flex; gap: 2px; flex: 1; flex-wrap: wrap; }
+.tab { border: none; background: transparent; padding: 7px 10px; }
+.tab.active { background: #e8eef5; color: var(--accent); font-weight: 600; }
+.layout { display: grid; grid-template-columns: 400px 1fr; gap: 0; min-height: calc(100vh - 52px); }
+.panel { background: var(--panel); border-right: 1px solid var(--line); padding: 4px 18px 40px; overflow-y: auto; max-height: calc(100vh - 52px); position: sticky; top: 52px; }
+.preview-wrap { padding: 16px 24px 60px; overflow-x: auto; }
+.preview-bar { display: flex; justify-content: space-between; align-items: center; max-width: 794px; }
+.hint { max-width: 794px; margin: 6px 0 12px; }
+.badge { padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+.badge.ok { background: #e3f4e8; color: #1e6b3a; } .badge.warn { background: #fdecea; color: var(--danger); }
+
+.weight { display: grid; grid-template-columns: 120px 1fr 22px; gap: 8px; align-items: center; margin: 2px 0; font-size: 13px; }
+.weight input { width: 100%; accent-color: var(--accent); }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+.chip { font-size: 11px; padding: 3px 8px; border-radius: 99px; border: 1px solid #cfd3d8; background: #fff; cursor: pointer; user-select: none; }
+.chip.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.item { border: 1px solid var(--line); border-radius: 8px; padding: 8px; margin: 6px 0; background: #fcfcfd; }
+.item-head { display: flex; justify-content: space-between; gap: 6px; align-items: center; }
+.item textarea { font-size: 13px; }
+.item .meta { display: flex; gap: 8px; align-items: center; font-size: 12px; flex-wrap: wrap; }
+.item .meta input[type=number] { width: 54px; padding: 3px 6px; }
+.job { border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin: 12px 0; }
+.job-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.kw { color: var(--muted); font-size: 12px; }
+.missing { color: var(--danger); }
+
+/* Resume page (screen + print) */
+.page-scale { transform-origin: top left; }
+.page {
+  width: 210mm; min-height: 297mm; background: #fff; box-shadow: 0 2px 16px rgba(0,0,0,.12);
+  padding: 11mm 19mm 10mm; font-family: "ResumeSans", Carlito, Calibri, Arial, sans-serif; color: #1A1A1A;
+  font-size: 10.5pt; line-height: 1.3; position: relative;
+  font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0, "dlig" 0;
+}
+.page .overflow-line { position: absolute; left: 0; right: 0; top: 297mm; border-top: 2px dashed #e5484d; }
+.page .overflow-line span { position: absolute; right: 6px; top: 2px; font: 11px var(--ui); color: #e5484d; background: #fff; padding: 0 4px; }
+.r-name { font-size: 24pt; font-weight: 700; color: var(--accent); line-height: 1.1; margin: 0; }
+.r-headline { font-size: 12pt; font-weight: 700; margin: 2px 0 0; }
+.r-contact { font-size: 10pt; color: #4A4A4A; margin-top: 3px; }
+.r-contact a { color: inherit; text-decoration: none; }
+.r-h { font-size: 12pt; font-weight: 700; color: var(--accent); text-transform: uppercase; margin: 10pt 0 4pt; padding-bottom: 1pt; border-bottom: 0.8pt solid var(--accent); }
+.r-p { margin: 0 0 2pt; }
+.r-role { font-size: 11pt; font-weight: 700; margin: 8pt 0 0; }
+.r-meta { font-size: 10pt; font-style: italic; color: #4A4A4A; margin: 0 0 2pt; }
+.r-ul { list-style: none; margin: 0; padding: 0; }
+.r-ul li { padding-left: 11pt; text-indent: -9pt; margin: 0 0 1.8pt; }
+.r-ul li .dot { display: inline-block; width: 9pt; text-indent: 0; }
+
+@media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } .panel { position: static; max-height: none; } }
+
+@media print {
+  @page { size: A4; margin: 0; }
+  body { background: #fff; }
+  .lock, .topbar, .panel, .preview-bar, .hint { display: none !important; }
+  .layout { display: block; } .preview-wrap { padding: 0; }
+  .page-scale { transform: none !important; }
+  .page { box-shadow: none; min-height: 0; }
+  .page .overflow-line { display: none; }
+}
