@@ -96,3 +96,6 @@ button.icon { padding: 2px 8px; }
   .page { box-shadow: none; min-height: 0; }
   .page .overflow-line { display: none; }
 }
+
+.filebtn { display:inline-block; border:1px solid #cfd3d8; border-radius:6px; padding:7px 12px; cursor:pointer; background:#fff; }
+.filebtn:hover { background:#f0f2f5; }

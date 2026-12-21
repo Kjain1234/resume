@@ -1,15 +1,11 @@
-/* Resume Studio: role-weighted resume generator with encrypted data.
-   All resume data is encrypted with the user's passphrase (PBKDF2 + AES-GCM)
-   and only decrypted in the browser. */
+/* Resume Studio: role-weighted resume generator. Data lives in data.json and in this browser. */
 "use strict";
 
-const LS_DATA = "rs.data.enc";
-const LS_GH = "rs.gh.enc";
-const REMOTE_FILE = "data.enc.json";
-const ITER = 310000;
+const LS_DATA = "rs.data";
+const LS_GH = "rs.gh";
+const REMOTE_FILE = "data.json";
 
-let DATA = null;       // decrypted resume data
-let PASS = null;       // passphrase held in memory while unlocked
+let DATA = null;       // resume data
 let saveTimer = null;
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -27,95 +23,38 @@ const h = (tag, attrs = {}, ...kids) => {
   return el;
 };
 
-/* ---------------- Crypto ---------------- */
-const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
-const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
-async function deriveKey(pass, salt, iter = ITER) {
-  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveKey"]);
-  return crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
-}
-async function encrypt(obj, pass) {
-  const salt = crypto.getRandomValues(new Uint8Array(16));
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const key = await deriveKey(pass, salt);
-  const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(JSON.stringify(obj)));
-  return { format: "resume-studio", v: 1, kdf: "PBKDF2-SHA256", iter: ITER, salt: b64(salt), iv: b64(iv), ct: b64(ct), updatedAt: new Date().toISOString() };
-}
-async function decrypt(env, pass) {
-  const key = await deriveKey(pass, unb64(env.salt), env.iter || ITER);
-  const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(env.iv) }, key, unb64(env.ct));
-  return JSON.parse(new TextDecoder().decode(pt));
-}
-const isEnvelope = (o) => o && typeof o === "object" && o.ct && o.iv && o.salt;
-
 /* ---------------- Storage ---------------- */
-function localEnvelope() {
+function localData() {
   try { const s = localStorage.getItem(LS_DATA); return s ? JSON.parse(s) : null; } catch { return null; }
 }
-async function remoteEnvelope() {
+async function remoteData() {
   try {
     const r = await fetch(REMOTE_FILE + "?t=" + Date.now(), { cache: "no-store" });
-    if (!r.ok) return null;
-    const j = await r.json();
-    return isEnvelope(j) ? j : null;
+    return r.ok ? await r.json() : null;
   } catch { return null; }
 }
-async function pickEnvelope() {
-  const [loc, rem] = [localEnvelope(), await remoteEnvelope()];
-  if (loc && rem) return (rem.updatedAt || "") > (loc.updatedAt || "") ? rem : loc;
-  return loc || rem;
+function saveNow() {
+  if (!DATA) return;
+  DATA.updatedAt = new Date().toISOString();
+  try { localStorage.setItem(LS_DATA, JSON.stringify(DATA)); setSaveState("Saved in this browser " + new Date().toLocaleTimeString()); }
+  catch { setSaveState("Could not save in this browser. Use Download data file."); }
 }
-async function saveNow() {
-  if (!DATA || !PASS) return;
-  const env = await encrypt(DATA, PASS);
-  try { localStorage.setItem(LS_DATA, JSON.stringify(env)); setSaveState("Saved in this browser " + new Date().toLocaleTimeString()); }
-  catch { setSaveState("Could not save in this browser. Download a backup."); }
-  return env;
-}
-function saveSoon() { setSaveState("Saving..."); clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 600); }
+function saveSoon() { setSaveState("Saving..."); clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 500); }
 function setSaveState(t) { $("#save-state").textContent = t; }
 function download(name, text) {
   const a = h("a", { href: URL.createObjectURL(new Blob([text], { type: "application/json" })), download: name });
   document.body.append(a); a.click(); a.remove();
 }
 
-/* ---------------- Lock / setup ---------------- */
-async function initLock() {
-  const env = await pickEnvelope();
-  if (!env) {
-    $("#lock-msg").textContent = "No resume data found yet. Use first-time setup below.";
-    $("#setup").open = true;
+/* ---------------- Start ---------------- */
+async function start() {
+  const [loc, rem] = [localData(), await remoteData()];
+  let d = loc && rem ? ((rem.updatedAt || "") > (loc.updatedAt || "") ? rem : loc) : (loc || rem);
+  if (!d) {
+    $("#app").innerHTML = '<p style="padding:40px;font-family:system-ui">Could not find <code>data.json</code> next to this page. Upload it to the repo and refresh.</p>';
+    return;
   }
-  $("#unlock-form").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    $("#lock-error").textContent = "";
-    const pass = $("#pass").value;
-    const envNow = await pickEnvelope();
-    if (!envNow) { $("#lock-error").textContent = "No saved data yet. Use first-time setup."; return; }
-    try { const d = await decrypt(envNow, pass); unlock(d, pass); }
-    catch { $("#lock-error").textContent = "Wrong passphrase."; }
-  });
-  $("#setup-go").addEventListener("click", async () => {
-    const err = $("#setup-error"); err.textContent = "";
-    const f = $("#setup-file").files[0];
-    const p1 = $("#setup-pass").value, p2 = $("#setup-pass2").value;
-    if (!f) { err.textContent = "Choose a file first."; return; }
-    let obj; try { obj = JSON.parse(await f.text()); } catch { err.textContent = "That file is not valid JSON."; return; }
-    if (isEnvelope(obj)) {
-      try { const d = await decrypt(obj, p1); unlock(d, p1); await saveNow(); }
-      catch { err.textContent = "Could not decrypt. Enter that backup's passphrase in the first box."; }
-      return;
-    }
-    if (!obj.experience || !obj.profile) { err.textContent = "This does not look like resume data."; return; }
-    if (p1.length < 12) { err.textContent = "Use a passphrase of at least 12 characters."; return; }
-    if (p1 !== p2) { err.textContent = "Passphrases do not match."; return; }
-    unlock(obj, p1); await saveNow();
-  });
-}
-function unlock(d, pass) {
-  DATA = normalize(d); PASS = pass;
-  $("#lock").hidden = true; $("#app").hidden = false;
-  $("#pass").value = ""; $("#setup-pass").value = ""; $("#setup-pass2").value = "";
+  DATA = normalize(d);
   initApp();
 }
 function normalize(d) {
@@ -434,10 +373,9 @@ function renderProfileTab() {
 }
 
 /* ---------------- Save and sync tab ---------------- */
-async function loadGhSettings() {
+function loadGhSettings() {
   try {
-    const s = localStorage.getItem(LS_GH); if (!s) return;
-    const g = await decrypt(JSON.parse(s), PASS);
+    const g = JSON.parse(localStorage.getItem(LS_GH) || "null"); if (!g) return;
     $("#gh-repo").value = g.repo || ""; $("#gh-token").value = g.token || ""; $("#gh-remember").checked = true;
   } catch { /* ignore */ }
 }
@@ -446,17 +384,18 @@ async function saveToGitHub() {
   const repo = $("#gh-repo").value.trim(), token = $("#gh-token").value.trim();
   if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !token) { msg.textContent = "Enter the repo as owner/repo and a token."; return; }
   try {
-    if ($("#gh-remember").checked) localStorage.setItem(LS_GH, JSON.stringify(await encrypt({ repo, token }, PASS)));
+    if ($("#gh-remember").checked) localStorage.setItem(LS_GH, JSON.stringify({ repo, token }));
     else localStorage.removeItem(LS_GH);
-    const env = await saveNow();
+    saveNow();
     const api = `https://api.github.com/repos/${repo}/contents/${REMOTE_FILE}`;
     const headers = { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" };
     let sha;
     const g = await fetch(api, { headers });
     if (g.ok) sha = (await g.json()).sha; else if (g.status !== 404) throw new Error(`GitHub said ${g.status} when reading the file`);
-    const r = await fetch(api, { method: "PUT", headers, body: JSON.stringify({ message: "Update encrypted resume data", content: btoa(JSON.stringify(env, null, 2)), sha }) });
+    const content = btoa(unescape(encodeURIComponent(JSON.stringify(DATA, null, 2))));
+    const r = await fetch(api, { method: "PUT", headers, body: JSON.stringify({ message: "Update resume data", content, sha }) });
     if (!r.ok) throw new Error(`GitHub said ${r.status}: ${(await r.json()).message || ""}`);
-    msg.textContent = "Saved to GitHub. The site picks it up within a minute or two.";
+    msg.textContent = "Saved to GitHub. Other devices get it in a minute or two.";
   } catch (e) { msg.textContent = "Could not save: " + e.message; }
 }
 
@@ -464,7 +403,7 @@ async function saveToGitHub() {
 function renderAllEditors() { syncGenerateInputs(); renderSkillsTab(); renderExpTab(); renderTechTab(); renderProfileTab(); render(); }
 let appWired = false;
 function initApp() {
-  renderAllEditors(); loadGhSettings(); setSaveState("Saved in this browser");
+  renderAllEditors(); loadGhSettings(); setSaveState("Loaded");
   if (appWired) return; appWired = true;
   $$(".tab").forEach((b) => b.addEventListener("click", () => {
     $$(".tab").forEach((x) => x.classList.toggle("active", x === b));
@@ -492,15 +431,18 @@ function initApp() {
   $("#tech-add").addEventListener("click", addTech);
   $("#cert-add").addEventListener("click", () => { const n = $("#cert-name").value.trim(); if (!n) return; DATA.certifications.push({ name: n, group: $("#cert-group").value, techs: [] }); $("#cert-name").value = ""; changed(); renderProfileTab(); });
   $("#gh-save").addEventListener("click", saveToGitHub);
-  $("#export-enc").addEventListener("click", async () => download(REMOTE_FILE, JSON.stringify(await saveNow(), null, 2)));
-  $("#export-plain").addEventListener("click", () => { if (confirm("This file is NOT encrypted and contains your contact details. Keep it private. Continue?")) download("resume-data.json", JSON.stringify(DATA, null, 2)); });
-  $("#change-pass").addEventListener("click", async () => {
-    const np = $("#newpass").value; const m = $("#pass-msg");
-    if (np.length < 12) { m.textContent = "Use at least 12 characters."; return; }
-    PASS = np; await saveNow(); $("#newpass").value = "";
-    m.textContent = "Passphrase changed here. Save to GitHub again so the online copy uses it too.";
+  $("#export-plain").addEventListener("click", () => download("data.json", JSON.stringify(DATA, null, 2)));
+  $("#import-file").addEventListener("change", async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    try { const d = JSON.parse(await f.text()); if (!d.experience || !d.profile) throw 0; DATA = normalize(d); saveNow(); renderAllEditors(); $("#import-msg").textContent = "Loaded."; }
+    catch { $("#import-msg").textContent = "That file is not valid resume data."; }
+    e.target.value = "";
   });
-  $("#lock-btn").addEventListener("click", async () => { await saveNow(); DATA = null; PASS = null; location.reload(); });
+  $("#reset-remote").addEventListener("click", async () => {
+    if (!confirm("Replace the data in this browser with the version on GitHub? Unsaved changes here will be lost.")) return;
+    const d = await remoteData(); if (!d) { alert("Could not load data.json from the site."); return; }
+    DATA = normalize(d); saveNow(); renderAllEditors();
+  });
   $("#download").addEventListener("click", () => {
     const preset = DATA.presets[DATA.ui.preset]?.name || "Custom";
     const old = document.title;
@@ -512,4 +454,4 @@ function initApp() {
   document.fonts?.ready.then(() => requestAnimationFrame(checkFit));
 }
 
-initLock();
+start();

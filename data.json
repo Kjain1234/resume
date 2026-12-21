@@ -1,0 +1,795 @@
+{
+  "version": 1,
+  "profile": {
+    "name": "Kashish Jain",
+    "title": "Senior Salesforce Developer",
+    "location": "Gurugram, Haryana, India",
+    "phone": "+91 87084 31870",
+    "email": "kj1234.jain@gmail.com",
+    "links": [
+      {
+        "label": "linkedin.com/in/kashish-jain-293285151",
+        "url": "https://www.linkedin.com/in/kashish-jain-293285151"
+      },
+      {
+        "label": "salesforce.com/trailblazer/kjain43",
+        "url": "https://www.salesforce.com/trailblazer/kjain43"
+      }
+    ],
+    "careerStart": "2020-01",
+    "summaryTemplate": "Salesforce Developer with {years} years of experience delivering {top3} solutions for US clients. Strong in Apex, LWC and Flows, from build and testing through production deployment and data migration."
+  },
+  "technologies": [
+    {
+      "id": "rca",
+      "name": "Revenue Cloud",
+      "keywords": [
+        "revenue cloud",
+        "rca",
+        "revenue lifecycle",
+        "rlm",
+        "quote-to-cash",
+        "quote to cash",
+        "pricing procedure",
+        "renewals",
+        "subscription"
+      ],
+      "product": true,
+      "summaryName": "Revenue Cloud"
+    },
+    {
+      "id": "cpq",
+      "name": "CPQ",
+      "keywords": [
+        "cpq",
+        "steelbrick",
+        "configure price quote",
+        "advanced approvals",
+        "product rules",
+        "price rules",
+        "quote templates",
+        "sbqq"
+      ],
+      "product": true,
+      "summaryName": "Salesforce CPQ"
+    },
+    {
+      "id": "service",
+      "name": "Service Cloud",
+      "keywords": [
+        "service cloud",
+        "case management",
+        "cases",
+        "omni-channel",
+        "omnichannel",
+        "einstein bots",
+        "chatbot",
+        "bots",
+        "knowledge",
+        "entitlements",
+        "contact center"
+      ],
+      "product": true,
+      "summaryName": "Service Cloud"
+    },
+    {
+      "id": "sales",
+      "name": "Sales Cloud",
+      "keywords": [
+        "sales cloud",
+        "opportunity",
+        "opportunities",
+        "leads",
+        "forecasting"
+      ],
+      "product": true,
+      "summaryName": "Sales Cloud"
+    },
+    {
+      "id": "experience",
+      "name": "Experience Cloud",
+      "keywords": [
+        "experience cloud",
+        "community",
+        "communities",
+        "portal",
+        "guest user",
+        "scheduler",
+        "lightning scheduler"
+      ],
+      "product": true,
+      "summaryName": "Experience Cloud"
+    },
+    {
+      "id": "apex",
+      "name": "Apex",
+      "keywords": [
+        "apex",
+        "triggers",
+        "batch apex",
+        "queueable",
+        "soql",
+        "sosl",
+        "test classes",
+        "governor limits"
+      ]
+    },
+    {
+      "id": "lwc",
+      "name": "LWC",
+      "keywords": [
+        "lwc",
+        "lightning web components",
+        "aura",
+        "visualforce",
+        "javascript",
+        "ui"
+      ]
+    },
+    {
+      "id": "flows",
+      "name": "Flows",
+      "keywords": [
+        "flow",
+        "flows",
+        "flow builder",
+        "process builder",
+        "workflow",
+        "automation"
+      ]
+    },
+    {
+      "id": "integrations",
+      "name": "Integrations",
+      "keywords": [
+        "integration",
+        "integrations",
+        "rest",
+        "soap",
+        "api",
+        "apis",
+        "mulesoft",
+        "middleware",
+        "callouts",
+        "aws",
+        "docusign",
+        "pandadoc",
+        "twilio"
+      ]
+    },
+    {
+      "id": "copado",
+      "name": "Copado",
+      "keywords": [
+        "copado"
+      ]
+    },
+    {
+      "id": "devops",
+      "name": "DevOps",
+      "keywords": [
+        "devops",
+        "ci/cd",
+        "cicd",
+        "release management",
+        "deployment",
+        "deployments",
+        "git",
+        "github",
+        "sfdx",
+        "salesforce cli",
+        "change sets",
+        "flosum",
+        "version control",
+        "branching"
+      ]
+    },
+    {
+      "id": "data",
+      "name": "Data Migration",
+      "keywords": [
+        "data migration",
+        "data loader",
+        "bulk api",
+        "etl",
+        "data load",
+        "data loads"
+      ]
+    },
+    {
+      "id": "admin",
+      "name": "Administration",
+      "keywords": [
+        "administrator",
+        "admin",
+        "administration",
+        "profiles",
+        "permission sets",
+        "security",
+        "validation rules",
+        "user management"
+      ]
+    }
+  ],
+  "experience": [
+    {
+      "id": "cloudforia",
+      "company": "Cloudforia",
+      "title": "Senior Salesforce Developer",
+      "dates": "September 2025 – Present",
+      "location": "Gurugram, India",
+      "maxBullets": 5,
+      "bullets": [
+        {
+          "text": "Delivered solutions for 6+ US clients across Revenue Cloud, CPQ, Experience Cloud and Salesforce Scheduler flows.",
+          "techs": [],
+          "priority": 5,
+          "pinned": true
+        },
+        {
+          "text": "Shipped 20+ production releases on Revenue Cloud Advanced: order activation, pricing hooks, quote PDFs and renewals.",
+          "techs": [
+            "rca",
+            "apex",
+            "lwc"
+          ],
+          "priority": 4
+        },
+        {
+          "text": "Migrated 3,500+ orders and 12,900+ lines (about $5M in contract value) into Revenue Cloud via Bulk API.",
+          "techs": [
+            "rca",
+            "data"
+          ],
+          "priority": 3
+        },
+        {
+          "text": "Built custom quote builders and a Renewals Dashboard using LWC and Apex.",
+          "techs": [
+            "rca",
+            "lwc",
+            "apex"
+          ],
+          "priority": 3
+        },
+        {
+          "text": "Built integrations with PandaDoc, DocuSign and ERP systems via MuleSoft, with 83%+ test coverage.",
+          "techs": [
+            "integrations",
+            "apex"
+          ],
+          "priority": 3
+        },
+        {
+          "text": "Bulkified order validation to 5 SOQL queries for any order volume and moved large-quote processing to queueable Apex.",
+          "techs": [
+            "apex",
+            "rca"
+          ],
+          "priority": 1
+        },
+        {
+          "text": "Delivered 13 production enhancements for a Salesforce CPQ client across quoting, order validation and payments.",
+          "techs": [
+            "cpq",
+            "apex",
+            "flows"
+          ],
+          "priority": 1
+        },
+        {
+          "text": "Deployed releases with Salesforce CLI and Change Sets, including a 218-component release validated with 69/69 tests passing.",
+          "techs": [
+            "devops"
+          ],
+          "priority": 2
+        },
+        {
+          "text": "Raised legacy Apex test coverage from 24% to 92% and from 15% to 100%.",
+          "techs": [
+            "apex",
+            "devops"
+          ],
+          "priority": 1
+        },
+        {
+          "text": "Built Experience Cloud and Salesforce Scheduler booking flows with guest-user access hardening, live in production.",
+          "techs": [
+            "experience",
+            "flows"
+          ],
+          "priority": 1
+        }
+      ]
+    },
+    {
+      "id": "brillio",
+      "company": "Brillio",
+      "title": "Lead Software Developer",
+      "dates": "May 2024 – September 2025",
+      "location": "Gurugram, India",
+      "maxBullets": 3,
+      "bullets": [
+        {
+          "text": "Developed LWC and Apex for Sales Cloud and Salesforce CPQ enhancements.",
+          "techs": [
+            "lwc",
+            "apex",
+            "cpq",
+            "sales"
+          ],
+          "priority": 4
+        },
+        {
+          "text": "Configured CPQ price rules, product rules and quote templates.",
+          "techs": [
+            "cpq"
+          ],
+          "priority": 3
+        },
+        {
+          "text": "Handled Salesforce administration: users, permission sets, Flows and validation rules.",
+          "techs": [
+            "admin",
+            "flows"
+          ],
+          "priority": 3
+        },
+        {
+          "text": "Worked with technical architects to favor out-of-the-box Salesforce features over custom code.",
+          "techs": [
+            "admin"
+          ],
+          "priority": 1
+        }
+      ]
+    },
+    {
+      "id": "cloudanalogy",
+      "company": "Cloud Analogy",
+      "title": "Senior Salesforce Developer",
+      "dates": "January 2020 – May 2024 (promoted from Salesforce Developer in March 2023)",
+      "location": "Mohali, India",
+      "maxBullets": 4,
+      "bullets": [
+        {
+          "text": "Implemented Salesforce CPQ with Advanced Approvals, product rules and dynamic approvers.",
+          "techs": [
+            "cpq"
+          ],
+          "priority": 4
+        },
+        {
+          "text": "Delivered Service Cloud case management and Einstein Bots using Apex, LWC and Flows.",
+          "techs": [
+            "service",
+            "apex",
+            "lwc",
+            "flows"
+          ],
+          "priority": 3
+        },
+        {
+          "text": "Built integrations with AWS, Twilio, payment gateways, lending APIs and Salesforce to Salesforce.",
+          "techs": [
+            "integrations"
+          ],
+          "priority": 3
+        },
+        {
+          "text": "Received multiple client appreciations and LinkedIn skill endorsements from clients.",
+          "techs": [],
+          "priority": 5,
+          "pinned": true
+        },
+        {
+          "text": "Set up Copado deployment pipelines with approvals and branching across multiple orgs.",
+          "techs": [
+            "copado",
+            "devops"
+          ],
+          "priority": 1
+        },
+        {
+          "text": "Designed CPQ quote generation and approval architecture for client implementations.",
+          "techs": [
+            "cpq"
+          ],
+          "priority": 1
+        },
+        {
+          "text": "Developed Apex classes, triggers and batch jobs, Lightning Web Components, Aura components and Visualforce pages.",
+          "techs": [
+            "apex",
+            "lwc"
+          ],
+          "priority": 2
+        },
+        {
+          "text": "Ran large data migrations with many related records using Data Loader.",
+          "techs": [
+            "data"
+          ],
+          "priority": 1
+        }
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "name": "Revenue Cloud Advanced (RCA)",
+      "category": "Salesforce",
+      "techs": [
+        "rca"
+      ]
+    },
+    {
+      "name": "Salesforce CPQ",
+      "category": "Salesforce",
+      "techs": [
+        "cpq"
+      ]
+    },
+    {
+      "name": "Advanced Approvals",
+      "category": "Salesforce",
+      "techs": [
+        "cpq"
+      ]
+    },
+    {
+      "name": "Sales Cloud",
+      "category": "Salesforce",
+      "techs": [
+        "sales"
+      ]
+    },
+    {
+      "name": "Service Cloud",
+      "category": "Salesforce",
+      "techs": [
+        "service"
+      ]
+    },
+    {
+      "name": "Case Management",
+      "category": "Salesforce",
+      "techs": [
+        "service"
+      ]
+    },
+    {
+      "name": "Einstein Bots",
+      "category": "Salesforce",
+      "techs": [
+        "service"
+      ]
+    },
+    {
+      "name": "Experience Cloud",
+      "category": "Salesforce",
+      "techs": [
+        "experience"
+      ]
+    },
+    {
+      "name": "Salesforce Scheduler",
+      "category": "Salesforce",
+      "techs": [
+        "experience"
+      ]
+    },
+    {
+      "name": "REST and SOAP APIs",
+      "category": "Integrations",
+      "techs": [
+        "integrations"
+      ]
+    },
+    {
+      "name": "MuleSoft",
+      "category": "Integrations",
+      "techs": [
+        "integrations"
+      ]
+    },
+    {
+      "name": "PandaDoc",
+      "category": "Integrations",
+      "techs": [
+        "integrations"
+      ]
+    },
+    {
+      "name": "DocuSign",
+      "category": "Integrations",
+      "techs": [
+        "integrations"
+      ]
+    },
+    {
+      "name": "AWS (S3, Lambda, Pinpoint)",
+      "category": "Integrations",
+      "techs": [
+        "integrations"
+      ]
+    },
+    {
+      "name": "Twilio",
+      "category": "Integrations",
+      "techs": [
+        "integrations"
+      ]
+    },
+    {
+      "name": "payment gateways",
+      "category": "Integrations",
+      "techs": [
+        "integrations"
+      ]
+    },
+    {
+      "name": "Apex",
+      "category": "Development",
+      "techs": []
+    },
+    {
+      "name": "Lightning Web Components (LWC)",
+      "category": "Development",
+      "techs": []
+    },
+    {
+      "name": "Flows",
+      "category": "Development",
+      "techs": []
+    },
+    {
+      "name": "Visualforce",
+      "category": "Development",
+      "techs": [
+        "lwc"
+      ]
+    },
+    {
+      "name": "Aura",
+      "category": "Development",
+      "techs": [
+        "lwc"
+      ]
+    },
+    {
+      "name": "SOQL",
+      "category": "Development",
+      "techs": [
+        "apex"
+      ]
+    },
+    {
+      "name": "JavaScript",
+      "category": "Development",
+      "techs": [
+        "lwc"
+      ]
+    },
+    {
+      "name": "REST APIs",
+      "category": "Development",
+      "techs": [
+        "integrations"
+      ]
+    },
+    {
+      "name": "Salesforce CLI",
+      "category": "Tools",
+      "techs": [
+        "devops"
+      ]
+    },
+    {
+      "name": "Git",
+      "category": "Tools",
+      "techs": [
+        "devops"
+      ]
+    },
+    {
+      "name": "Copado",
+      "category": "Tools",
+      "techs": [
+        "copado"
+      ]
+    },
+    {
+      "name": "Flosum",
+      "category": "Tools",
+      "techs": [
+        "devops"
+      ]
+    },
+    {
+      "name": "Change Sets",
+      "category": "Tools",
+      "techs": [
+        "devops"
+      ]
+    },
+    {
+      "name": "Data Loader",
+      "category": "Tools",
+      "techs": [
+        "data"
+      ]
+    },
+    {
+      "name": "Bulk API",
+      "category": "Tools",
+      "techs": [
+        "data"
+      ]
+    },
+    {
+      "name": "VS Code",
+      "category": "Tools",
+      "techs": [
+        "devops"
+      ]
+    }
+  ],
+  "skillCategoryOrder": [
+    "Salesforce",
+    "Integrations",
+    "Development",
+    "Tools"
+  ],
+  "certifications": [
+    {
+      "group": "Salesforce",
+      "name": "Platform Developer",
+      "techs": [
+        "apex",
+        "lwc"
+      ]
+    },
+    {
+      "group": "Salesforce",
+      "name": "JavaScript Developer",
+      "techs": [
+        "lwc"
+      ]
+    },
+    {
+      "group": "Salesforce",
+      "name": "Platform Administrator",
+      "techs": [
+        "admin"
+      ]
+    },
+    {
+      "group": "Salesforce",
+      "name": "CPQ Administrator",
+      "techs": [
+        "cpq"
+      ]
+    },
+    {
+      "group": "Salesforce",
+      "name": "Revenue Management Consultant",
+      "techs": [
+        "rca"
+      ]
+    },
+    {
+      "group": "Salesforce",
+      "name": "CRM Analytics and Einstein Discovery Consultant",
+      "techs": []
+    },
+    {
+      "group": "Salesforce",
+      "name": "Platform Foundations",
+      "techs": []
+    },
+    {
+      "group": "Other",
+      "name": "Copado Certified Administrator",
+      "techs": [
+        "copado"
+      ]
+    },
+    {
+      "group": "Other",
+      "name": "Flosum Certified Professional",
+      "techs": [
+        "devops"
+      ]
+    }
+  ],
+  "trailhead": "All Star Ranger, 590+ badges, 15 superbadges",
+  "education": [
+    {
+      "degree": "Bachelor of Computer Applications (BCA)",
+      "school": "Panipat Institute of Engineering and Technology",
+      "dates": "2017 – 2020"
+    }
+  ],
+  "presets": [
+    {
+      "name": "RCA / CPQ Developer",
+      "headline": "Senior Salesforce Developer | Revenue Cloud | CPQ",
+      "weights": {
+        "rca": 5,
+        "cpq": 5,
+        "service": 2,
+        "sales": 2,
+        "experience": 2,
+        "apex": 4,
+        "lwc": 4,
+        "flows": 3,
+        "integrations": 4,
+        "copado": 2,
+        "devops": 2,
+        "data": 2,
+        "admin": 2
+      },
+      "summary": "Salesforce Developer with {years} years of experience delivering Revenue Cloud, Salesforce CPQ and Service Cloud solutions for US clients. Strong in Apex, LWC and Flows, from build and testing through production deployment and data migration."
+    },
+    {
+      "name": "Service Cloud Developer",
+      "headline": "Senior Salesforce Developer | Service Cloud | Integrations",
+      "summary": "Salesforce Developer with {years} years of experience delivering Service Cloud, Experience Cloud and integration solutions for US clients. Strong in Apex, LWC and Flows, from case management and bots to production deployment.",
+      "weights": {
+        "rca": 1,
+        "cpq": 1,
+        "service": 5,
+        "sales": 2,
+        "experience": 4,
+        "apex": 4,
+        "lwc": 4,
+        "flows": 4,
+        "integrations": 4,
+        "copado": 1,
+        "devops": 2,
+        "data": 2,
+        "admin": 3
+      }
+    },
+    {
+      "name": "Salesforce DevOps / Copado",
+      "headline": "Senior Salesforce Developer | DevOps | Copado",
+      "summary": "Salesforce Developer with {years} years of experience building and releasing Salesforce solutions for US clients. Hands-on with Copado, Salesforce CLI, Git and Change Sets, plus Apex, LWC and Flows development.",
+      "weights": {
+        "rca": 2,
+        "cpq": 2,
+        "service": 1,
+        "sales": 1,
+        "experience": 1,
+        "apex": 4,
+        "lwc": 2,
+        "flows": 2,
+        "integrations": 2,
+        "copado": 5,
+        "devops": 5,
+        "data": 3,
+        "admin": 3
+      }
+    },
+    {
+      "name": "General Salesforce Developer",
+      "headline": "Senior Salesforce Developer | Apex | LWC | Integrations",
+      "weights": {
+        "rca": 3,
+        "cpq": 3,
+        "service": 3,
+        "sales": 3,
+        "experience": 3,
+        "apex": 5,
+        "lwc": 5,
+        "flows": 4,
+        "integrations": 4,
+        "copado": 2,
+        "devops": 3,
+        "data": 3,
+        "admin": 3
+      }
+    }
+  ]
+}

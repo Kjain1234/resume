@@ -9,30 +9,8 @@
 </head>
 <body>
 
-<!-- Lock screen -->
-<section id="lock" class="lock">
-  <div class="lock-card">
-    <h1>Resume Studio</h1>
-    <p class="muted" id="lock-msg">Enter your passphrase to unlock your resume data.</p>
-    <form id="unlock-form">
-      <input type="password" id="pass" placeholder="Passphrase" autocomplete="current-password" required>
-      <button type="submit" class="primary">Unlock</button>
-    </form>
-    <p class="error" id="lock-error"></p>
-    <details id="setup">
-      <summary>First-time setup or restore from a file</summary>
-      <p class="muted">Pick your <code>resume-data.json</code> (or an exported <code>data.enc.json</code>) and choose a passphrase. Nothing leaves your browser.</p>
-      <input type="file" id="setup-file" accept=".json,application/json">
-      <input type="password" id="setup-pass" placeholder="Choose a passphrase (12+ characters)" autocomplete="new-password">
-      <input type="password" id="setup-pass2" placeholder="Repeat passphrase" autocomplete="new-password">
-      <button id="setup-go" class="primary">Set up</button>
-      <p class="error" id="setup-error"></p>
-    </details>
-  </div>
-</section>
-
 <!-- App -->
-<section id="app" class="app" hidden>
+<section id="app" class="app">
   <header class="topbar">
     <strong>Resume Studio</strong>
     <nav>
@@ -44,7 +22,6 @@
       <button data-tab="data" class="tab">Save and sync</button>
     </nav>
     <span id="save-state" class="muted small"></span>
-    <button id="lock-btn" class="ghost">Lock</button>
   </header>
 
   <div class="layout">
@@ -115,23 +92,21 @@
 
       <!-- Data -->
       <div class="tabpane" id="tab-data" hidden>
-        <h2>Where your data lives</h2>
-        <p class="small">Every change is saved encrypted in this browser automatically. To keep it on GitHub (and on other devices), save it to your repo below. The file stays encrypted, so only your passphrase can open it.</p>
+        <h2>How saving works</h2>
+        <p class="small">Every change is saved in this browser automatically. To keep changes for good, and see them on other devices, save them to GitHub below.</p>
         <h2>Save to GitHub</h2>
-        <input id="gh-repo" placeholder="owner/repo (e.g. kashishjain/resume)">
-        <input id="gh-token" type="password" placeholder="Fine-grained token (Contents: read and write, this repo only)">
-        <label class="check"><input type="checkbox" id="gh-remember"> Remember token on this device (stored encrypted)</label>
-        <button id="gh-save" class="primary">Save data.enc.json to GitHub</button>
+        <input id="gh-repo" placeholder="owner/repo" value="Kjain1234/resume">
+        <input id="gh-token" type="password" placeholder="GitHub token (Contents: read and write, this repo only)">
+        <label class="check"><input type="checkbox" id="gh-remember" checked> Remember token on this device</label>
+        <button id="gh-save" class="primary">Save to GitHub</button>
         <p id="gh-msg" class="small"></p>
         <h2>Files</h2>
         <div class="row wrap">
-          <button id="export-enc" class="ghost">Download encrypted backup</button>
-          <button id="export-plain" class="ghost">Download readable JSON</button>
+          <button id="export-plain" class="ghost">Download data file</button>
+          <label class="ghost filebtn">Load data file<input type="file" id="import-file" accept=".json,application/json" hidden></label>
+          <button id="reset-remote" class="ghost">Reload from GitHub</button>
         </div>
-        <h2>Passphrase</h2>
-        <input id="newpass" type="password" placeholder="New passphrase (12+ characters)" autocomplete="new-password">
-        <button id="change-pass" class="ghost">Change passphrase</button>
-        <p id="pass-msg" class="small"></p>
+        <p id="import-msg" class="small"></p>
       </div>
     </aside>
 
