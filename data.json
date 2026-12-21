@@ -112,7 +112,8 @@
         "sosl",
         "test classes",
         "governor limits"
-      ]
+      ],
+      "core": true
     },
     {
       "id": "lwc",
@@ -124,7 +125,8 @@
         "visualforce",
         "javascript",
         "ui"
-      ]
+      ],
+      "core": true
     },
     {
       "id": "flows",
@@ -136,7 +138,8 @@
         "process builder",
         "workflow",
         "automation"
-      ]
+      ],
+      "core": true
     },
     {
       "id": "integrations",
@@ -299,6 +302,60 @@
             "flows"
           ],
           "priority": 1
+        },
+        {
+          "text": "Designed pricing models, approval chains and contract lifecycle processes for Quote-to-Cash implementations on Salesforce CPQ and Revenue Cloud.",
+          "techs": [
+            "cpq",
+            "rca"
+          ],
+          "priority": 1
+        },
+        {
+          "text": "Resolved Salesforce CPQ package issues across Advanced Approvals, Cancel and Replace and quote templates for client orgs.",
+          "techs": [
+            "cpq"
+          ],
+          "priority": 1
+        },
+        {
+          "text": "Implemented Revenue Cloud pricing procedures and pricing hooks for rental, bundle and renewal uplift pricing.",
+          "techs": [
+            "rca",
+            "apex"
+          ],
+          "priority": 1
+        },
+        {
+          "text": "Built renewal, amendment and cancellation processes on Revenue Cloud assets, including multi-year renewals.",
+          "techs": [
+            "rca",
+            "flows"
+          ],
+          "priority": 1
+        },
+        {
+          "text": "Built invoice and service document generation with the PandaDoc REST API, LWC and Visualforce PDFs.",
+          "techs": [
+            "integrations",
+            "lwc"
+          ],
+          "priority": 1
+        },
+        {
+          "text": "Configured sharing rules, permission sets and field-level security across 40+ profiles for new features.",
+          "techs": [
+            "admin"
+          ],
+          "priority": 1
+        },
+        {
+          "text": "Provisioned users, branches and pricing data for new business units, and backfilled 4,000+ contracts.",
+          "techs": [
+            "admin",
+            "data"
+          ],
+          "priority": 1
         }
       ]
     },
@@ -341,6 +398,48 @@
             "admin"
           ],
           "priority": 1
+        },
+        {
+          "text": "Built reusable LWC components and Flow automation across Sales Cloud, Service Cloud and Revenue Cloud processes.",
+          "techs": [
+            "lwc",
+            "flows",
+            "sales",
+            "service",
+            "rca"
+          ],
+          "priority": 2
+        },
+        {
+          "text": "Replaced manual business steps with flow-based automation, reducing manual effort for business users.",
+          "techs": [
+            "flows",
+            "admin"
+          ],
+          "priority": 2
+        },
+        {
+          "text": "Set up quote documents for specific users based on quote record type.",
+          "techs": [
+            "cpq"
+          ],
+          "priority": 1
+        },
+        {
+          "text": "Performed deployments across Salesforce environments as part of the DevOps release management team using Copado.",
+          "techs": [
+            "copado",
+            "devops"
+          ],
+          "priority": 1
+        },
+        {
+          "text": "Designed branching models, branch policies and release management across environments, and resolved build and deployment failures.",
+          "techs": [
+            "devops",
+            "copado"
+          ],
+          "priority": 1
         }
       ]
     },
@@ -370,7 +469,7 @@
           "priority": 3
         },
         {
-          "text": "Built integrations with AWS, Twilio, payment gateways, lending APIs and Salesforce to Salesforce.",
+          "text": "Built integrations with AWS, Twilio, payment gateways, lending APIs, AccuWeather and Salesforce to Salesforce.",
           "techs": [
             "integrations"
           ],
@@ -383,7 +482,7 @@
           "pinned": true
         },
         {
-          "text": "Set up Copado deployment pipelines with approvals and branching across multiple orgs.",
+          "text": "Set up Copado DevOps pipelines with approvers, branches and Apex validation for deployments across multiple orgs.",
           "techs": [
             "copado",
             "devops"
@@ -411,6 +510,67 @@
             "data"
           ],
           "priority": 1
+        },
+        {
+          "text": "Implemented Cancel and Replace, CPQ plugins and CPQ quote documents for client quoting processes.",
+          "techs": [
+            "cpq"
+          ],
+          "priority": 2
+        },
+        {
+          "text": "Built Experience Cloud sites with LWC and Screen Flows for customer-facing processes.",
+          "techs": [
+            "experience",
+            "lwc",
+            "flows"
+          ],
+          "priority": 2
+        },
+        {
+          "text": "Built Service Cloud case management automation with Apex triggers, Flows and email alerts.",
+          "techs": [
+            "service",
+            "apex",
+            "flows"
+          ],
+          "priority": 2
+        },
+        {
+          "text": "Integrated AWS Lambda and Pinpoint for two-way SMS, and stored files in AWS S3 and Google Drive through HTTP callouts.",
+          "techs": [
+            "integrations",
+            "apex"
+          ],
+          "priority": 2
+        },
+        {
+          "text": "Integrated Zepto and Split Payments APIs for payments, and MINIT and Credit Sense APIs for loans, in financial-services managed packages.",
+          "techs": [
+            "integrations"
+          ],
+          "priority": 2
+        },
+        {
+          "text": "Delivered projects built entirely on declarative tools: Flows, email alerts and utility packages.",
+          "techs": [
+            "admin",
+            "flows"
+          ],
+          "priority": 1
+        },
+        {
+          "text": "Built a Visualforce-based application end to end for a live client project.",
+          "techs": [
+            "lwc",
+            "apex"
+          ],
+          "priority": 1
+        },
+        {
+          "text": "Worked within a team of 5 developers and supported teammates across projects.",
+          "techs": [],
+          "priority": 0
         }
       ]
     }
@@ -791,5 +951,6 @@
         "admin": 3
       }
     }
-  ]
+  ],
+  "updatedAt": "2026-12-21T13:59:11.097086Z"
 }

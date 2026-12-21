@@ -91,16 +91,30 @@ function top3() {
     .sort((a, b) => W(b.id) - W(a.id) || DATA.technologies.indexOf(a) - DATA.technologies.indexOf(b));
   return joinList(prods.slice(0, 3).map((t) => t.summaryName || t.name));
 }
+function autoHeadline() {
+  const top = DATA.technologies.filter((t) => W(t.id) > 0)
+    .map((t, i) => ({ t, i, s: W(t.id) + (t.product ? 0.5 : 0) }))
+    .sort((a, b) => b.s - a.s || a.i - b.i).slice(0, 2).map((x) => x.t.name);
+  return [DATA.profile.title, ...top].join(" | ");
+}
 function fillTemplate(s) { return String(s || "").replaceAll("{years}", yearsOfExperience()).replaceAll("{top3}", top3()); }
 
-function pickBullets(job) {
-  const scored = job.bullets.map((b, i) => {
-    const rel = relevance(b.techs);
-    return { b, i, rel, score: (b.priority || 0) + 2 * (rel ?? 2.5) };
-  }).filter((x) => x.b.pinned || x.rel === null || x.rel > 0);
+const isCore = (id) => !!DATA.technologies.find((t) => t.id === id)?.core;
+function bulletScore(b) {
+  const techs = b.techs || [];
+  if (!techs.length) return { rel: null, score: (b.priority || 0) + 5 };
+  const focus = techs.filter((id) => !isCore(id)), core = techs.filter(isCore);
+  const fMax = focus.length ? Math.max(...focus.map(W)) : null;
+  const cMax = core.length ? Math.max(...core.map(W)) : 0;
+  const rel = fMax ?? cMax;
+  return { rel, score: (b.priority || 0) + (fMax != null ? 2 * fMax + 0.5 * cMax : 1.5 * cMax) };
+}
+function pickBullets(job, limit) {
+  const scored = job.bullets.map((b, i) => ({ b, i, ...bulletScore(b) }))
+    .filter((x) => x.b.pinned || x.rel === null || x.rel > 0);
   const pinned = scored.filter((x) => x.b.pinned);
   const rest = scored.filter((x) => !x.b.pinned).sort((a, b) => b.score - a.score || a.i - b.i);
-  const max = Math.max(job.maxBullets || 4, pinned.length);
+  const max = Math.max(limit ?? job.maxBullets ?? 4, pinned.length);
   return [...pinned, ...rest].slice(0, max).sort((a, b) => a.i - b.i).map((x) => x.b);
 }
 function skillLines() {
@@ -124,7 +138,7 @@ function certLines() {
   }));
 }
 
-function renderResume() {
+function renderResume(limits = {}) {
   const p = DATA.profile, ui = DATA.ui;
   const contact = [p.location, p.phone, `<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>`]
     .concat((p.links || []).map((l) => `<a href="${esc(l.url)}">${esc(l.label)}</a>`));
@@ -137,7 +151,7 @@ function renderResume() {
   if (sk.length) html += `<h2 class="r-h">Skills</h2>` + sk.map((x) => `<p class="r-p"><b>${esc(x.c)}:</b> ${esc(x.items.join(", "))}</p>`).join("");
   html += `<h2 class="r-h">Experience</h2>`;
   for (const job of DATA.experience) {
-    const bl = pickBullets(job);
+    const bl = pickBullets(job, limits[job.id]);
     html += `<p class="r-role">${esc(job.title)} | ${esc(job.company)}</p><p class="r-meta">${esc(job.dates)} | ${esc(job.location)}</p>`;
     if (bl.length) html += `<ul class="r-ul">${bl.map((b) => `<li><span class="dot">\u2022</span>${esc(b.text)}</li>`).join("")}</ul>`;
   }
@@ -149,23 +163,44 @@ function renderResume() {
   if (DATA.education.length) html += `<h2 class="r-h">Education</h2>` + DATA.education.map((e) => `<p class="r-p"><b>${esc(e.degree)}</b> | ${esc(e.school)} | ${esc(e.dates)}</p>`).join("");
   const page = $("#resume");
   page.innerHTML = html;
-  requestAnimationFrame(checkFit);
 }
-function checkFit() {
+function overflowPx() {
   const page = $("#resume");
-  page.querySelector(".overflow-line")?.remove();
   const pageH = page.getBoundingClientRect().width * (297 / 210);
   const bottomPad = parseFloat(getComputedStyle(page).paddingBottom);
-  const last = page.lastElementChild;
+  const last = [...page.children].filter((c) => !c.classList.contains("overflow-line")).pop();
   const used = last ? last.getBoundingClientRect().bottom - page.getBoundingClientRect().top + bottomPad : 0;
+  return used - pageH;
+}
+function checkFit(trimmed = 0) {
+  const page = $("#resume");
+  page.querySelector(".overflow-line")?.remove();
   const fit = $("#fit");
-  if (used <= pageH + 1) { fit.textContent = "Fits on 1 page"; fit.className = "badge ok"; }
-  else {
+  if (overflowPx() <= 1) {
+    fit.textContent = trimmed ? `Fits on 1 page (${trimmed} less relevant bullet${trimmed > 1 ? "s" : ""} left out)` : "Fits on 1 page";
+    fit.className = "badge ok";
+  } else {
     fit.textContent = "Runs onto page 2: lower some weights or bullet counts"; fit.className = "badge warn";
     page.append(h("div", { class: "overflow-line" }, h("span", {}, "page 1 ends here")));
   }
 }
-function render() { renderResume(); }
+function render() {
+  const limits = {};
+  renderResume(limits);
+  let trimmed = 0;
+  if (DATA.ui.autoFit !== false) {
+    for (let guard = 0; guard < 30 && overflowPx() > 1; guard++) {
+      // trim the job currently showing the most bullets (never below 2)
+      const counts = DATA.experience.map((j) => ({ j, n: pickBullets(j, limits[j.id]).length }))
+        .filter((x) => x.n > Math.max(2, x.j.bullets.filter((b) => b.pinned).length));
+      if (!counts.length) break;
+      counts.sort((a, b) => b.n - a.n);
+      limits[counts[0].j.id] = counts[0].n - 1; trimmed++;
+      renderResume(limits);
+    }
+  }
+  checkFit(trimmed);
+}
 
 /* ---------------- Generate tab ---------------- */
 function renderPresets() {
@@ -180,6 +215,7 @@ function applyPreset(i) {
   for (const t of DATA.technologies) DATA.ui.weights[t.id] = p.weights?.[t.id] ?? 3;
   DATA.ui.headline = p.headline || DATA.profile.title;
   DATA.ui.summary = p.summary || DATA.profile.summaryTemplate || "";
+  DATA.ui.headlineManual = false;
   if (p.showTrailhead != null) DATA.ui.showTrailhead = p.showTrailhead;
   syncGenerateInputs(); render(); saveSoon();
 }
@@ -190,7 +226,9 @@ function renderWeights() {
     const r = h("input", { type: "range", min: 0, max: 5, step: 1, value: W(t.id), "aria-label": t.name });
     r.addEventListener("input", () => {
       DATA.ui.weights[t.id] = Number(r.value); val.textContent = r.value;
-      DATA.ui.preset = -1; $("#preset-select").value = -1; render(); saveSoon();
+      DATA.ui.preset = -1; $("#preset-select").value = -1;
+      if (!DATA.ui.headlineManual) { DATA.ui.headline = autoHeadline(); $("#headline").value = DATA.ui.headline; }
+      render(); saveSoon();
     });
     box.append(h("div", { class: "weight" }, h("label", {}, t.name), r, val));
   }
@@ -200,6 +238,7 @@ function syncGenerateInputs() {
   $("#headline").value = DATA.ui.headline || "";
   $("#summary").value = DATA.ui.summary || "";
   $("#opt-trailhead").checked = DATA.ui.showTrailhead !== false;
+  $("#opt-autofit").checked = DATA.ui.autoFit !== false;
   $("#jd").value = DATA.ui.jd || "";
 }
 const KNOWN_TERMS = ["agentforce", "data cloud", "data 360", "marketing cloud", "field service", "omni-channel", "omnichannel", "einstein", "tableau",
@@ -225,6 +264,7 @@ function matchJD() {
   const ranked = hits.filter((x) => x.n > 0).sort((a, b) => b.n - a.n);
   const top = ranked.slice(0, 2).map((x) => x.t.name);
   DATA.ui.headline = [DATA.profile.title, ...top].join(" | ");
+  DATA.ui.headlineManual = false;
   DATA.ui.summary = DATA.profile.summaryTemplate || DATA.ui.summary;
   DATA.ui.preset = -1;
   // terms in posting that the resume does not mention
@@ -420,9 +460,10 @@ function initApp() {
     if (!confirm(`Delete preset "${DATA.presets[i].name}"?`)) return;
     DATA.presets.splice(i, 1); DATA.ui.preset = -1; renderPresets(); saveSoon();
   });
-  $("#headline").addEventListener("input", (e) => { DATA.ui.headline = e.target.value; changed(); });
+  $("#headline").addEventListener("input", (e) => { DATA.ui.headline = e.target.value; DATA.ui.headlineManual = e.target.value.trim() !== ""; changed(); });
   $("#summary").addEventListener("input", (e) => { DATA.ui.summary = e.target.value; changed(); });
   $("#opt-trailhead").addEventListener("change", (e) => { DATA.ui.showTrailhead = e.target.checked; changed(); });
+  $("#opt-autofit").addEventListener("change", (e) => { DATA.ui.autoFit = e.target.checked; changed(); });
   $("#jd-match").addEventListener("click", matchJD);
   $("#jd-clear").addEventListener("click", () => { $("#jd").value = ""; DATA.ui.jd = ""; $("#jd-result").innerHTML = ""; saveSoon(); });
   $("#skill-add").addEventListener("click", addSkill);
@@ -450,8 +491,8 @@ function initApp() {
     window.print();
     setTimeout(() => (document.title = old), 1000);
   });
-  window.addEventListener("resize", () => requestAnimationFrame(checkFit));
-  document.fonts?.ready.then(() => requestAnimationFrame(checkFit));
+  window.addEventListener("resize", () => requestAnimationFrame(render));
+  document.fonts?.ready.then(() => requestAnimationFrame(render));
 }
 
 start();
