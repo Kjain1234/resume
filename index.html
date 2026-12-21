@@ -28,93 +28,139 @@
     <aside class="panel">
       <!-- Generate -->
       <div class="tabpane" id="tab-generate">
-        <h2>Role preset</h2>
-        <div class="row">
+        <section class="card">
+          <div class="card-title">Role preset</div>
           <select id="preset-select"></select>
-          <button id="preset-save" class="ghost" title="Save current weights as a preset">Save as preset</button>
-          <button id="preset-delete" class="ghost danger" title="Delete selected preset">Delete</button>
-        </div>
-        <h2>Paste a job description</h2>
-        <textarea id="jd" rows="6" placeholder="Paste the job posting here, then click Match."></textarea>
-        <div class="row"><button id="jd-match" class="primary">Match to posting</button><button id="jd-clear" class="ghost">Clear</button></div>
-        <div id="jd-result" class="small"></div>
-        <h2>Focus <span class="muted small">0 hides, 5 is the main focus</span></h2>
-        <div id="weights"></div>
-        <h2>Headline and summary</h2>
-        <label class="small">Headline</label>
-        <input id="headline" type="text">
-        <label class="small">Summary <span class="muted">({years} and {top3} fill in automatically)</span></label>
-        <textarea id="summary" rows="4"></textarea>
-        <label class="check"><input type="checkbox" id="opt-trailhead" checked> Show Trailhead line</label>
-        <label class="check"><input type="checkbox" id="opt-autofit" checked> Keep to one page (leave out the least relevant bullets)</label>
+          <div class="row"><button id="preset-save" class="ghost sm">Save current as preset</button><button id="preset-delete" class="ghost sm danger">Delete preset</button></div>
+        </section>
+
+        <details class="card" id="card-jd">
+          <summary><span class="card-title">Match a job posting</span><span class="hint-r">Optional</span></summary>
+          <div class="card-body">
+            <textarea id="jd" rows="6" placeholder="Paste the job posting here"></textarea>
+            <div class="row"><button id="jd-match" class="primary sm">Match to posting</button><button id="jd-clear" class="ghost sm">Clear</button></div>
+            <div id="jd-result" class="small"></div>
+          </div>
+        </details>
+
+        <details class="card" open>
+          <summary><span class="card-title">Focus</span><span class="hint-r">0 hides, 5 is the main focus</span></summary>
+          <div class="card-body"><div id="weights"></div></div>
+        </details>
+
+        <details class="card">
+          <summary><span class="card-title">Headline and summary</span></summary>
+          <div class="card-body">
+            <label class="lbl">Headline</label>
+            <input id="headline" type="text">
+            <label class="lbl">Summary <span class="muted">{years} and {top3} fill in automatically</span></label>
+            <textarea id="summary" rows="4"></textarea>
+          </div>
+        </details>
+
+        <details class="card">
+          <summary><span class="card-title">Options</span></summary>
+          <div class="card-body">
+            <label class="switch"><input type="checkbox" id="opt-autofit" checked><span></span>Keep to one page</label>
+            <label class="switch"><input type="checkbox" id="opt-trailhead" checked><span></span>Show Trailhead line</label>
+          </div>
+        </details>
       </div>
 
       <!-- Skills -->
       <div class="tabpane" id="tab-skills" hidden>
-        <h2>Add a skill</h2>
-        <input id="skill-name" type="text" placeholder="e.g. Agentforce">
-        <div class="row">
-          <input id="skill-cat" list="cat-list" placeholder="Category (e.g. Salesforce)">
-          <datalist id="cat-list"></datalist>
-        </div>
-        <div id="skill-techs" class="chips"></div>
-        <button id="skill-add" class="primary">Add skill</button>
-        <h2>Your skills</h2>
+        <details class="card">
+          <summary><span class="card-title">+ Add a skill</span></summary>
+          <div class="card-body">
+            <input id="skill-name" type="text" placeholder="Skill name, e.g. Agentforce">
+            <input id="skill-cat" list="cat-list" placeholder="Category, e.g. Salesforce">
+            <datalist id="cat-list"></datalist>
+            <label class="lbl">Show it when these are in focus <span class="muted">(none = always)</span></label>
+            <div id="skill-techs" class="chips"></div>
+            <button id="skill-add" class="primary sm">Add skill</button>
+          </div>
+        </details>
         <div id="skill-list"></div>
       </div>
 
-      <!-- Bullets -->
+      <!-- Work points -->
       <div class="tabpane" id="tab-bullets" hidden>
-        <h2>Add work points</h2>
-        <p class="muted small">Paste one point per line. Each one is tagged with its cloud automatically, and the generator uses it whenever that cloud is weighted.</p>
-        <select id="wp-job"></select>
-        <textarea id="wp-text" rows="5" placeholder="e.g. Configured Omni-Channel routing and case escalation rules for support teams"></textarea>
-        <div class="row wrap"><button id="wp-add" class="primary">Add and auto-tag</button><button id="wp-retag" class="ghost">Auto-tag all untagged points</button></div>
-        <p id="wp-msg" class="small"></p>
-        <h2>Your work points</h2>
-        <p class="muted small">Edit any point or its tags. Each point shows whether it is on the current resume. Points tagged with your highest sliders win, and Importance breaks ties. The most relevant points appear first, unless set to Always first or Always last.</p>
+        <details class="card" id="card-add-points">
+          <summary><span class="card-title">+ Add work points</span><span class="hint-r">Auto-tagged by cloud</span></summary>
+          <div class="card-body">
+            <select id="wp-job"></select>
+            <textarea id="wp-text" rows="5" placeholder="One point per line, e.g.&#10;Configured Omni-Channel routing and case escalation rules"></textarea>
+            <div class="row wrap"><button id="wp-add" class="primary sm">Add and auto-tag</button><button id="wp-retag" class="ghost sm">Auto-tag untagged points</button></div>
+            <p id="wp-msg" class="small"></p>
+          </div>
+        </details>
+        <div class="toolbar">
+          <input id="wp-search" type="search" placeholder="Search points">
+          <div class="seg" id="wp-filter">
+            <button data-f="all" class="on">All</button><button data-f="on">On resume</button><button data-f="off">Not on</button>
+          </div>
+        </div>
+        <p class="muted small tip">Points tagged with your highest Focus sliders win; Importance breaks ties. Click a point to edit it.</p>
         <div id="exp-list"></div>
-        <button id="exp-add" class="ghost">Add a job</button>
+        <button id="exp-add" class="ghost sm">+ Add a job</button>
       </div>
 
       <!-- Technologies -->
       <div class="tabpane" id="tab-techs" hidden>
-        <p class="muted small">Technologies drive the weight sliders. Keywords are used to match job postings.</p>
+        <details class="card">
+          <summary><span class="card-title">+ Add a technology</span></summary>
+          <div class="card-body">
+            <input id="tech-name" placeholder="Name, e.g. Agentforce">
+            <input id="tech-kw" placeholder="Keywords, comma separated, e.g. agentforce, prompt builder">
+            <button id="tech-add" class="primary sm">Add technology</button>
+          </div>
+        </details>
+        <p class="muted small tip">Technologies power the Focus sliders, auto-tagging and job matching. Click one to edit its keywords.</p>
         <div id="tech-list"></div>
-        <h2>Add a technology</h2>
-        <input id="tech-name" placeholder="Name (e.g. Agentforce)">
-        <input id="tech-kw" placeholder="Keywords, comma separated (e.g. agentforce, prompt builder, ai agents)">
-        <button id="tech-add" class="primary">Add technology</button>
       </div>
 
       <!-- Profile -->
       <div class="tabpane" id="tab-profile" hidden>
-        <div id="profile-form"></div>
-        <h2>Certifications</h2>
-        <div id="cert-list"></div>
-        <div class="row"><input id="cert-name" placeholder="Certification name"><select id="cert-group"><option>Salesforce</option><option>Other</option></select></div>
-        <button id="cert-add" class="ghost">Add certification</button>
-        <h2>Education</h2>
-        <div id="edu-list"></div>
+        <details class="card" open>
+          <summary><span class="card-title">Contact and summary</span></summary>
+          <div class="card-body" id="profile-form"></div>
+        </details>
+        <details class="card">
+          <summary><span class="card-title">Certifications</span></summary>
+          <div class="card-body">
+            <div id="cert-list"></div>
+            <div class="row"><input id="cert-name" placeholder="Certification name"><select id="cert-group" class="narrow"><option>Salesforce</option><option>Other</option></select></div>
+            <button id="cert-add" class="ghost sm">+ Add certification</button>
+          </div>
+        </details>
+        <details class="card">
+          <summary><span class="card-title">Education</span></summary>
+          <div class="card-body"><div id="edu-list"></div></div>
+        </details>
       </div>
 
-      <!-- Data -->
+      <!-- Save and sync -->
       <div class="tabpane" id="tab-data" hidden>
-        <h2>How saving works</h2>
-        <p class="small">Every change is saved in this browser automatically. To keep changes for good, and see them on other devices, save them to GitHub below.</p>
-        <h2>Save to GitHub</h2>
-        <input id="gh-repo" placeholder="owner/repo" value="Kjain1234/resume">
-        <input id="gh-token" type="password" placeholder="GitHub token (Contents: read and write, this repo only)">
-        <label class="check"><input type="checkbox" id="gh-remember" checked> Remember token on this device</label>
-        <button id="gh-save" class="primary">Save to GitHub</button>
-        <p id="gh-msg" class="small"></p>
-        <h2>Files</h2>
-        <div class="row wrap">
-          <button id="export-plain" class="ghost">Download data file</button>
-          <label class="ghost filebtn">Load data file<input type="file" id="import-file" accept=".json,application/json" hidden></label>
-          <button id="reset-remote" class="ghost">Reload from GitHub</button>
-        </div>
-        <p id="import-msg" class="small"></p>
+        <section class="card">
+          <div class="card-title">Save to GitHub</div>
+          <p class="small muted">Changes save in this browser automatically. Save to GitHub to keep them for good and see them on other devices.</p>
+          <input id="gh-repo" placeholder="owner/repo" value="Kjain1234/resume">
+          <input id="gh-token" type="password" placeholder="GitHub token (Contents: read and write)">
+          <label class="switch"><input type="checkbox" id="gh-remember" checked><span></span>Remember token on this device</label>
+          <button id="gh-save" class="primary sm">Save to GitHub</button>
+          <p id="gh-msg" class="small"></p>
+        </section>
+        <details class="card">
+          <summary><span class="card-title">Files and backups</span></summary>
+          <div class="card-body">
+            <div class="row wrap">
+              <button id="export-plain" class="ghost sm">Download data file</button>
+              <label class="ghost sm filebtn">Load data file<input type="file" id="import-file" accept=".json,application/json" hidden></label>
+              <button id="reset-remote" class="ghost sm">Reload from GitHub</button>
+            </div>
+            <p id="import-msg" class="small"></p>
+          </div>
+        </details>
       </div>
     </aside>
     <div class="resizer" id="resizer" title="Drag to resize. Double-click to reset." role="separator" aria-orientation="vertical"></div>

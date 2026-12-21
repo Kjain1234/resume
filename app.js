@@ -110,6 +110,8 @@ function bulletScore(b) {
   return { rel, score: (b.priority || 0) + (fMax != null ? 2 * fMax + 0.5 * cMax : 1.5 * cMax) };
 }
 const STATUS = new WeakMap();
+let WP_FILTER = "all", WP_SEARCH = "";
+const JOBCOUNT = new Map();
 function updateStatuses() {
   for (const job of DATA.experience) {
     const shown = pickBullets(job, LAST_LIMITS[job.id]);
@@ -118,15 +120,24 @@ function updateStatuses() {
       .filter((x) => !x.b.pinned && (x.rel === null || x.rel > 0))
       .sort((a, b) => b.score - a.score || a.i - b.i);
     const pinnedN = job.bullets.filter((b) => b.pinned).length;
+    let visible = 0;
     for (const b of job.bullets) {
-      const el = STATUS.get(b); if (!el) continue;
-      const sc = bulletScore(b);
-      if (shown.includes(b)) { el.textContent = "\u2713 On the resume" + (b.pinned ? " (always shown)" : ""); el.className = "status small on"; continue; }
-      if (sc.rel === 0) { el.textContent = "Not on the resume: every tag on this point is set to 0 on the Generate tab."; el.className = "status small off"; continue; }
-      const pos = ranked.findIndex((x) => x.b === b) + 1 + pinnedN;
-      el.textContent = `Not on the resume: ranked ${pos} for ${job.company}, and ${slots} fit. Raise Importance, tick Always show, or lower sliders that this point is not tagged with.`;
-      el.className = "status small off";
+      const ui = STATUS.get(b); if (!ui) continue;
+      const on = shown.includes(b), sc = bulletScore(b);
+      let msg;
+      if (on) msg = "On the resume" + (b.pinned ? " (always shown)" : "");
+      else if (sc.rel === 0) msg = "Not on the resume: all its tags are set to 0 in Focus.";
+      else msg = `Not on the resume: ranked ${ranked.findIndex((x) => x.b === b) + 1 + pinnedN}, and ${slots} fit. Raise Importance, tick Always show, or lower the Focus sliders it is not tagged with.`;
+      if (!ui.row) continue;
+      ui.dot.className = "dot-s " + (on ? "on" : "off"); ui.dot.title = msg;
+      if (ui.status) { ui.status.textContent = msg; ui.status.className = "status small " + (on ? "on" : "off"); }
+      const matchF = WP_FILTER === "all" || (WP_FILTER === "on") === on;
+      const matchS = !WP_SEARCH || b.text.toLowerCase().includes(WP_SEARCH);
+      ui.row.hidden = !(matchF && matchS);
+      if (!ui.row.hidden) visible++;
     }
+    const c = JOBCOUNT.get(job);
+    if (c) c.textContent = `${shown.length} of ${job.bullets.length} on resume`;
   }
 }
 function pickBullets(job, limit) {
@@ -407,6 +418,36 @@ function techChips(selected, onChange) {
 }
 const changed = () => { render(); saveSoon(); };
 
+/* ---------------- UI helpers ---------------- */
+const OPEN = new WeakSet();
+const OPEN_JOBS = new Set();
+const techName = (id) => DATA.technologies.find((t) => t.id === id)?.name || id;
+function pills(techs) {
+  const box = h("span", { class: "pills" });
+  if (!techs?.length) box.append(h("span", { class: "pill muted-pill" }, "No tags"));
+  for (const id of techs || []) box.append(h("span", { class: "pill" }, techName(id)));
+  return box;
+}
+/* A compact row that expands into an editor. */
+function expandRow(obj, headKids, bodyFn, extraClass = "") {
+  const row = h("div", { class: "xrow " + extraClass + (OPEN.has(obj) ? " open" : "") });
+  const head = h("button", { class: "xhead", type: "button", "aria-expanded": OPEN.has(obj) ? "true" : "false" }, ...headKids, h("span", { class: "chev" }, "\u203a"));
+  const body = h("div", { class: "xbody" });
+  const fill = () => { body.innerHTML = ""; if (OPEN.has(obj)) body.append(...[bodyFn()].flat()); };
+  head.addEventListener("click", () => {
+    if (OPEN.has(obj)) OPEN.delete(obj); else OPEN.add(obj);
+    row.classList.toggle("open", OPEN.has(obj)); head.setAttribute("aria-expanded", OPEN.has(obj)); fill();
+  });
+  fill(); row.append(head, body);
+  return row;
+}
+function lbl(text, ...kids) { return h("label", { class: "lbl" }, text, ...kids); }
+function sw(checked, text, onChange) {
+  const i = h("input", { type: "checkbox" }); i.checked = !!checked;
+  i.addEventListener("change", () => onChange(i.checked));
+  return h("label", { class: "switch" }, i, h("span"), text);
+}
+
 /* ---------------- Skills tab ---------------- */
 let newSkillTechs = [];
 function renderSkillsTab() {
@@ -417,15 +458,20 @@ function renderSkillsTab() {
   for (const c of cats) {
     const items = DATA.skills.filter((s) => s.category === c);
     if (!items.length) continue;
-    list.append(h("h2", {}, c));
+    const card = h("details", { class: "card" }, h("summary", {}, h("span", { class: "card-title" }, c), h("span", { class: "count" }, String(items.length))));
+    const body = h("div", { class: "card-body flush" });
     for (const s of items) {
-      const name = h("input", { value: s.name }); name.addEventListener("input", () => { s.name = name.value; changed(); });
-      const cat = h("input", { value: s.category, list: "cat-list", class: "small" });
-      cat.addEventListener("change", () => { s.category = cat.value.trim() || "Other"; changed(); renderSkillsTab(); });
-      const del = h("button", { class: "icon danger", title: "Delete skill", onclick: () => { DATA.skills.splice(DATA.skills.indexOf(s), 1); changed(); renderSkillsTab(); } }, "\u00d7");
-      list.append(h("div", { class: "item" }, h("div", { class: "item-head" }, name, del), cat,
-        h("div", { class: "kw" }, "Shows when these are weighted (none = always):"), techChips(s.techs ||= [], changed)));
+      body.append(expandRow(s, [h("span", { class: "xtitle" }, s.name), pills(s.techs)], () => {
+        const name = h("input", { value: s.name }); name.addEventListener("input", () => { s.name = name.value; changed(); });
+        const cat = h("input", { value: s.category, list: "cat-list" });
+        cat.addEventListener("change", () => { s.category = cat.value.trim() || "Other"; changed(); renderSkillsTab(); });
+        return [lbl("Name"), name, lbl("Category"), cat, lbl("Show when these are in focus ", h("span", { class: "muted" }, "(none = always)")),
+          techChips(s.techs ||= [], changed),
+          h("div", { class: "row end" }, h("button", { class: "ghost sm", onclick: () => renderSkillsTab() }, "Done"),
+            h("button", { class: "ghost sm danger", onclick: () => { DATA.skills.splice(DATA.skills.indexOf(s), 1); changed(); renderSkillsTab(); } }, "Delete"))];
+      }));
     }
+    card.append(body); list.append(card);
   }
 }
 function addSkill() {
@@ -437,7 +483,7 @@ function addSkill() {
   changed(); renderSkillsTab();
 }
 
-/* ---------------- Experience tab ---------------- */
+/* ---------------- Work points tab ---------------- */
 function autoTag(text) {
   const t = String(text || "").toLowerCase();
   return DATA.technologies.filter((tech) => [tech.name, ...(tech.keywords || [])]
@@ -453,8 +499,9 @@ function bulkAdd() {
   const lines = $("#wp-text").value.split("\n").map((l) => l.replace(/^[\s\u2022*\-\d.)]+/, "").trim()).filter((l) => l.length > 3);
   if (!lines.length) return;
   for (const text of lines) job.bullets.push({ text, techs: autoTag(text), priority: 2 });
+  OPEN_JOBS.add(job.id);
   $("#wp-text").value = "";
-  $("#wp-msg").textContent = `Added ${lines.length} point${lines.length > 1 ? "s" : ""} to ${job.company}, tagged automatically. Check the tags below.`;
+  $("#wp-msg").textContent = `Added ${lines.length} point${lines.length > 1 ? "s" : ""} to ${job.company}, tagged automatically.`;
   changed(); renderExpTab();
 }
 function field(obj, key, label, attrs = {}) {
@@ -462,60 +509,82 @@ function field(obj, key, label, attrs = {}) {
   inp.addEventListener("input", () => { obj[key] = attrs.type === "number" ? Number(inp.value) : inp.value; changed(); });
   return inp;
 }
+const IMPORTANCE = [[0, "Lowest"], [1, "Low"], [2, "Normal"], [3, "High"], [4, "Very high"], [5, "Key"]];
+function pointRow(job, b) {
+  const dot = h("span", { class: "dot-s" });
+  const ui = { dot, row: null, status: null };
+  STATUS.set(b, ui);
+  const row = expandRow(b, [dot, h("span", { class: "xstack" }, h("span", { class: "xtitle clamp" }, b.text || "(empty)"), pills(b.techs))], () => {
+    const ta = h("textarea", { rows: 3 }); ta.value = b.text;
+    ta.addEventListener("input", () => { b.text = ta.value; row.querySelector(".xtitle").textContent = ta.value; changed(); });
+    const pr = h("select", {}, ...IMPORTANCE.map(([v, t]) => h("option", { value: v }, t)));
+    pr.value = String(b.priority ?? 2);
+    pr.addEventListener("change", () => { b.priority = Number(pr.value); changed(); });
+    const pos = h("select", {}, h("option", { value: "" }, "By relevance"), h("option", { value: "top" }, "Always first"), h("option", { value: "bottom" }, "Always last"));
+    pos.value = b.position || "";
+    pos.addEventListener("change", () => { b.position = pos.value || undefined; changed(); });
+    const status = h("div", { class: "status small" });
+    ui.status = status;
+    const tagBox = h("div");
+    const redrawPills = () => row.querySelector(".pills").replaceWith(pills(b.techs));
+    tagBox.append(techChips(b.techs ||= [], () => { redrawPills(); changed(); }));
+    setTimeout(updateStatuses, 0);
+    return [status, ta,
+      h("div", { class: "grid2" }, h("div", {}, lbl("Importance"), pr), h("div", {}, lbl("Position"), pos)),
+      sw(b.pinned, "Always show on every resume", (v) => { b.pinned = v; changed(); }),
+      lbl("Cloud and technology tags"), tagBox,
+      h("div", { class: "row end" },
+        h("button", { class: "ghost sm", onclick: () => { b.techs = autoTag(b.text); changed(); renderExpTab(); } }, "Auto-tag from text"),
+        h("button", { class: "ghost sm danger", onclick: () => { if (confirm("Delete this point?")) { job.bullets.splice(job.bullets.indexOf(b), 1); changed(); renderExpTab(); } } }, "Delete"))];
+  }, "pt");
+  ui.row = row;
+  return row;
+}
 function renderExpTab() {
-  setTimeout(updateStatuses, 0);
   renderBulkAdd();
   const list = $("#exp-list"); list.innerHTML = "";
+  if (!OPEN_JOBS.size && DATA.experience[0]) OPEN_JOBS.add(DATA.experience[0].id);
   DATA.experience.forEach((job, ji) => {
-    const bullets = h("div");
-    job.bullets.forEach((b, bi) => {
-      const ta = h("textarea", { rows: 3 }); ta.value = b.text;
-      ta.addEventListener("input", () => { b.text = ta.value; changed(); });
-      const pr = h("select", { title: "How important this point is. Higher wins when points are equally relevant." },
-        ...[[0, "Lowest"], [1, "Low"], [2, "Normal"], [3, "High"], [4, "Very high"], [5, "Key"]].map(([v, t]) => h("option", { value: v }, t)));
-      pr.value = String(b.priority ?? 2);
-      pr.addEventListener("change", () => { b.priority = Number(pr.value); changed(); });
-      const status = h("div", { class: "status small" });
-      STATUS.set(b, status);
-      const pin = h("input", { type: "checkbox" }); pin.checked = !!b.pinned;
-      pin.addEventListener("change", () => { b.pinned = pin.checked; changed(); });
-      const del = h("button", { class: "icon danger", title: "Delete bullet", onclick: () => { if (confirm("Delete this bullet?")) { job.bullets.splice(bi, 1); changed(); renderExpTab(); } } }, "\u00d7");
-      const pos = h("select", { title: "Position" }, h("option", { value: "" }, "By relevance"), h("option", { value: "top" }, "Always first"), h("option", { value: "bottom" }, "Always last"));
-      pos.value = b.position || ""; pos.style.width = "auto";
-      pos.addEventListener("change", () => { b.position = pos.value || undefined; changed(); });
-      const auto = h("button", { class: "icon", title: "Tag automatically from the text", onclick: () => { b.techs = autoTag(b.text); changed(); renderExpTab(); } }, "Auto-tag");
-      bullets.append(h("div", { class: "item" }, ta,
-        h("div", { class: "meta" }, h("label", {}, "Importance ", pr), h("label", { class: "check" }, pin, "Always show"), pos, auto, del),
-        techChips(b.techs ||= [], changed), status));
-    });
-    const addB = h("button", { class: "ghost", onclick: () => { job.bullets.push({ text: "New achievement", techs: [], priority: 2 }); changed(); renderExpTab(); } }, "Add bullet");
-    const delJob = h("button", { class: "icon danger", title: "Delete job", onclick: () => { if (confirm(`Delete ${job.company}?`)) { DATA.experience.splice(ji, 1); changed(); renderExpTab(); } } }, "Delete job");
-    list.append(h("div", { class: "job" },
-      h("div", { class: "item-head" }, h("b", {}, job.company || "New job"), delJob),
-      h("div", { class: "job-grid" }, field(job, "title", "Title"), field(job, "company", "Company"), field(job, "dates", "Dates"), field(job, "location", "Location")),
-      h("label", { class: "small" }, "Bullets to show ", field(job, "maxBullets", "Max bullets", { type: "number", min: 1, max: 10, style: "width:60px" })),
-      bullets, addB));
+    const count = h("span", { class: "count" }); JOBCOUNT.set(job, count);
+    const card = h("details", { class: "card job" }, h("summary", {},
+      h("span", { class: "job-h" }, h("span", { class: "card-title" }, job.company || "New job"), h("span", { class: "muted small" }, job.title)), count));
+    if (OPEN_JOBS.has(job.id)) card.open = true;
+    card.addEventListener("toggle", () => { if (card.open) OPEN_JOBS.add(job.id); else OPEN_JOBS.delete(job.id); });
+    const body = h("div", { class: "card-body flush" });
+    body.append(expandRow(job, [h("span", { class: "xtitle muted" }, "Job details")], () => [
+      h("div", { class: "grid2" }, h("div", {}, lbl("Title"), field(job, "title", "Title")), h("div", {}, lbl("Company"), field(job, "company", "Company")),
+        h("div", {}, lbl("Dates"), field(job, "dates", "Dates")), h("div", {}, lbl("Location"), field(job, "location", "Location"))),
+      lbl("Points to show on the resume"), field(job, "maxBullets", "Max points", { type: "number", min: 1, max: 10, class: "narrow" }),
+      h("div", { class: "row end" }, h("button", { class: "ghost sm danger", onclick: () => { if (confirm(`Delete ${job.company} and all its points?`)) { DATA.experience.splice(ji, 1); changed(); renderExpTab(); } } }, "Delete job"))
+    ], "details-row"));
+    for (const b of job.bullets) body.append(pointRow(job, b));
+    body.append(h("button", { class: "add-link", onclick: () => { const nb = { text: "", techs: [], priority: 2 }; job.bullets.push(nb); OPEN.add(nb); changed(); renderExpTab(); } }, "+ Add a point"));
+    card.append(body); list.append(card);
   });
+  setTimeout(updateStatuses, 0);
 }
 
 /* ---------------- Technologies tab ---------------- */
 function renderTechTab() {
   const list = $("#tech-list"); list.innerHTML = "";
+  const card = h("section", { class: "card flushcard" });
   DATA.technologies.forEach((t, i) => {
-    const kw = h("input", { value: (t.keywords || []).join(", "), title: "Keywords" });
-    kw.addEventListener("input", () => { t.keywords = kw.value.split(",").map((s) => s.trim()).filter(Boolean); saveSoon(); });
-    const prod = h("input", { type: "checkbox" }); prod.checked = !!t.product;
-    prod.addEventListener("change", () => { t.product = prod.checked; changed(); });
-    const del = h("button", { class: "icon danger", title: "Delete technology", onclick: () => {
-      if (!confirm(`Delete ${t.name}? It will be removed from all tags and presets.`)) return;
-      DATA.technologies.splice(i, 1);
-      for (const x of [...DATA.skills, ...DATA.certifications, ...DATA.experience.flatMap((e) => e.bullets)]) x.techs = (x.techs || []).filter((id) => id !== t.id);
-      for (const p of DATA.presets) delete p.weights?.[t.id];
-      delete DATA.ui.weights[t.id]; changed(); renderAllEditors();
-    } }, "\u00d7");
-    list.append(h("div", { class: "item" }, h("div", { class: "item-head" }, field(t, "name", "Name"), del), kw,
-      h("label", { class: "check" }, prod, "Product or cloud (can appear in the summary)")));
+    card.append(expandRow(t, [h("span", { class: "xtitle" }, t.name), h("span", { class: "muted small" }, `${(t.keywords || []).length} keywords`)], () => {
+      const kw = h("textarea", { rows: 3 }); kw.value = (t.keywords || []).join(", ");
+      kw.addEventListener("input", () => { t.keywords = kw.value.split(",").map((s) => s.trim()).filter(Boolean); saveSoon(); });
+      return [lbl("Name"), field(t, "name", "Name"), lbl("Keywords ", h("span", { class: "muted" }, "(comma separated, used for auto-tagging and job matching)")), kw,
+        sw(t.product, "Product or cloud (can appear in the summary)", (v) => { t.product = v; changed(); }),
+        h("div", { class: "row end" }, h("button", { class: "ghost sm danger", onclick: () => {
+          if (!confirm(`Delete ${t.name}? It will be removed from all tags and presets.`)) return;
+          DATA.technologies.splice(i, 1);
+          for (const x of [...DATA.skills, ...DATA.certifications, ...DATA.experience.flatMap((e) => e.bullets)]) x.techs = (x.techs || []).filter((id) => id !== t.id);
+          for (const p of DATA.presets) delete p.weights?.[t.id];
+          for (const a of DATA.focusAreas || []) a.techs = a.techs.filter((id) => id !== t.id);
+          delete DATA.ui.weights[t.id]; changed(); renderAllEditors();
+        } }, "Delete"))];
+    }));
   });
+  list.append(card);
 }
 function addTech() {
   const name = $("#tech-name").value.trim(); if (!name) return;
@@ -531,25 +600,26 @@ function addTech() {
 /* ---------------- Profile tab ---------------- */
 function renderProfileTab() {
   const p = DATA.profile, box = $("#profile-form"); box.innerHTML = "";
-  box.append(h("h2", {}, "Contact"));
-  for (const [k, label] of [["name", "Name"], ["title", "Current title"], ["location", "Location"], ["phone", "Phone"], ["email", "Email"], ["careerStart", "Career start (YYYY-MM)"]])
-    box.append(h("label", { class: "small" }, label), field(p, k, label));
-  const links = h("textarea", { rows: 3, title: "One per line: label | url" });
+  const pairs = [["name", "Name"], ["title", "Current title"], ["location", "Location"], ["phone", "Phone"], ["email", "Email"], ["careerStart", "Career start (YYYY-MM)"]];
+  box.append(h("div", { class: "grid2" }, ...pairs.map(([k, l]) => h("div", {}, lbl(l), field(p, k, l)))));
+  const links = h("textarea", { rows: 3 });
   links.value = (p.links || []).map((l) => `${l.label} | ${l.url}`).join("\n");
   links.addEventListener("input", () => { p.links = links.value.split("\n").map((l) => l.split("|").map((s) => s.trim())).filter((x) => x[0]).map(([label, url]) => ({ label, url: url || label })); changed(); });
-  box.append(h("label", { class: "small" }, "Links (one per line: label | url)"), links);
   const tmpl = h("textarea", { rows: 3 }); tmpl.value = p.summaryTemplate || "";
   tmpl.addEventListener("input", () => { p.summaryTemplate = tmpl.value; saveSoon(); });
-  box.append(h("label", { class: "small" }, "Default summary for custom and job-matched resumes"), tmpl);
-  box.append(h("label", { class: "small" }, "Trailhead line"), field(DATA, "trailhead", "Trailhead"));
+  box.append(lbl("Links ", h("span", { class: "muted" }, "(one per line: label | url)")), links,
+    lbl("Default summary ", h("span", { class: "muted" }, "(used for custom and job-matched resumes)")), tmpl,
+    lbl("Trailhead line"), field(DATA, "trailhead", "Trailhead"));
 
   const cl = $("#cert-list"); cl.innerHTML = "";
   DATA.certifications.forEach((c, i) => {
-    const del = h("button", { class: "icon danger", title: "Delete certification", onclick: () => { DATA.certifications.splice(i, 1); changed(); renderProfileTab(); } }, "\u00d7");
-    cl.append(h("div", { class: "item" }, h("div", { class: "item-head" }, field(c, "name", "Certification"), del), h("span", { class: "kw" }, c.group), techChips(c.techs ||= [], changed)));
+    cl.append(expandRow(c, [h("span", { class: "xtitle" }, c.name), h("span", { class: "pill muted-pill" }, c.group)], () => [
+      lbl("Name"), field(c, "name", "Certification"), lbl("Group"), field(c, "group", "Group"),
+      lbl("Move up when these are in focus"), techChips(c.techs ||= [], changed),
+      h("div", { class: "row end" }, h("button", { class: "ghost sm danger", onclick: () => { DATA.certifications.splice(i, 1); changed(); renderProfileTab(); } }, "Delete"))]));
   });
   const el = $("#edu-list"); el.innerHTML = "";
-  DATA.education.forEach((e) => el.append(h("div", { class: "item" }, field(e, "degree", "Degree"), field(e, "school", "School"), field(e, "dates", "Dates"))));
+  DATA.education.forEach((e) => el.append(h("div", { class: "grid1" }, lbl("Degree"), field(e, "degree", "Degree"), lbl("School"), field(e, "school", "School"), lbl("Dates"), field(e, "dates", "Dates"))));
 }
 
 /* ---------------- Save and sync tab ---------------- */
@@ -628,6 +698,10 @@ function initApp() {
   $("#skill-add").addEventListener("click", addSkill);
   $("#skill-name").addEventListener("keydown", (e) => { if (e.key === "Enter") addSkill(); });
   $("#wp-add").addEventListener("click", bulkAdd);
+  $("#wp-search").addEventListener("input", (e) => { WP_SEARCH = e.target.value.trim().toLowerCase(); updateStatuses(); });
+  $$("#wp-filter button").forEach((b) => b.addEventListener("click", () => {
+    WP_FILTER = b.dataset.f; $$("#wp-filter button").forEach((x) => x.classList.toggle("on", x === b)); updateStatuses();
+  }));
   $("#wp-retag").addEventListener("click", () => {
     let n = 0;
     for (const j of DATA.experience) for (const b of j.bullets) if (!b.techs?.length && !b.position) { const t = autoTag(b.text); if (t.length) { b.techs = t; n++; } }
