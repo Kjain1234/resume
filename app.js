@@ -109,6 +109,26 @@ function bulletScore(b) {
   const rel = fMax ?? cMax;
   return { rel, score: (b.priority || 0) + (fMax != null ? 2 * fMax + 0.5 * cMax : 1.5 * cMax) };
 }
+const STATUS = new WeakMap();
+function updateStatuses() {
+  for (const job of DATA.experience) {
+    const shown = pickBullets(job, LAST_LIMITS[job.id]);
+    const slots = shown.length;
+    const ranked = job.bullets.map((b, i) => ({ b, i, ...bulletScore(b) }))
+      .filter((x) => !x.b.pinned && (x.rel === null || x.rel > 0))
+      .sort((a, b) => b.score - a.score || a.i - b.i);
+    const pinnedN = job.bullets.filter((b) => b.pinned).length;
+    for (const b of job.bullets) {
+      const el = STATUS.get(b); if (!el) continue;
+      const sc = bulletScore(b);
+      if (shown.includes(b)) { el.textContent = "\u2713 On the resume" + (b.pinned ? " (always shown)" : ""); el.className = "status small on"; continue; }
+      if (sc.rel === 0) { el.textContent = "Not on the resume: every tag on this point is set to 0 on the Generate tab."; el.className = "status small off"; continue; }
+      const pos = ranked.findIndex((x) => x.b === b) + 1 + pinnedN;
+      el.textContent = `Not on the resume: ranked ${pos} for ${job.company}, and ${slots} fit. Raise Importance, tick Always show, or lower sliders that this point is not tagged with.`;
+      el.className = "status small off";
+    }
+  }
+}
 function pickBullets(job, limit) {
   const scored = job.bullets.map((b, i) => ({ b, i, ...bulletScore(b) }))
     .filter((x) => x.b.pinned || x.rel === null || x.rel > 0);
@@ -279,6 +299,7 @@ function render() {
   }
   LAST_LIMITS = limits;
   checkFit(trimmed);
+  updateStatuses();
   fitPreview();
 }
 
@@ -442,6 +463,7 @@ function field(obj, key, label, attrs = {}) {
   return inp;
 }
 function renderExpTab() {
+  setTimeout(updateStatuses, 0);
   renderBulkAdd();
   const list = $("#exp-list"); list.innerHTML = "";
   DATA.experience.forEach((job, ji) => {
@@ -449,8 +471,12 @@ function renderExpTab() {
     job.bullets.forEach((b, bi) => {
       const ta = h("textarea", { rows: 3 }); ta.value = b.text;
       ta.addEventListener("input", () => { b.text = ta.value; changed(); });
-      const pr = h("input", { type: "number", min: 0, max: 5, value: b.priority ?? 2 });
-      pr.addEventListener("input", () => { b.priority = Number(pr.value); changed(); });
+      const pr = h("select", { title: "How important this point is. Higher wins when points are equally relevant." },
+        ...[[0, "Lowest"], [1, "Low"], [2, "Normal"], [3, "High"], [4, "Very high"], [5, "Key"]].map(([v, t]) => h("option", { value: v }, t)));
+      pr.value = String(b.priority ?? 2);
+      pr.addEventListener("change", () => { b.priority = Number(pr.value); changed(); });
+      const status = h("div", { class: "status small" });
+      STATUS.set(b, status);
       const pin = h("input", { type: "checkbox" }); pin.checked = !!b.pinned;
       pin.addEventListener("change", () => { b.pinned = pin.checked; changed(); });
       const del = h("button", { class: "icon danger", title: "Delete bullet", onclick: () => { if (confirm("Delete this bullet?")) { job.bullets.splice(bi, 1); changed(); renderExpTab(); } } }, "\u00d7");
@@ -459,8 +485,8 @@ function renderExpTab() {
       pos.addEventListener("change", () => { b.position = pos.value || undefined; changed(); });
       const auto = h("button", { class: "icon", title: "Tag automatically from the text", onclick: () => { b.techs = autoTag(b.text); changed(); renderExpTab(); } }, "Auto-tag");
       bullets.append(h("div", { class: "item" }, ta,
-        h("div", { class: "meta" }, h("label", {}, "Priority ", pr), h("label", { class: "check" }, pin, "Always show"), pos, auto, del),
-        techChips(b.techs ||= [], changed)));
+        h("div", { class: "meta" }, h("label", {}, "Importance ", pr), h("label", { class: "check" }, pin, "Always show"), pos, auto, del),
+        techChips(b.techs ||= [], changed), status));
     });
     const addB = h("button", { class: "ghost", onclick: () => { job.bullets.push({ text: "New achievement", techs: [], priority: 2 }); changed(); renderExpTab(); } }, "Add bullet");
     const delJob = h("button", { class: "icon danger", title: "Delete job", onclick: () => { if (confirm(`Delete ${job.company}?`)) { DATA.experience.splice(ji, 1); changed(); renderExpTab(); } } }, "Delete job");

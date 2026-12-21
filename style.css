@@ -104,3 +104,6 @@ body.resizing { user-select: none; cursor: col-resize; }
 .filebtn:hover { background:#f0f2f5; }
 .more { margin-top: 6px; } .more summary { cursor: pointer; color: var(--accent); margin: 4px 0; }
 .item .meta select { width: auto; padding: 3px 6px; margin: 0; font-size: 12px; }
+.status { margin-top: 6px; padding: 4px 8px; border-radius: 6px; }
+.status.on { background: #e3f4e8; color: #1e6b3a; }
+.status.off { background: #fdf1e7; color: #8a4b0f; }
