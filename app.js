@@ -140,6 +140,73 @@ function certLines() {
   }));
 }
 
+let LAST_LIMITS = {};
+function buildModel(limits = {}) {
+  const p = DATA.profile, ui = DATA.ui;
+  return {
+    name: p.name, headline: ui.headline,
+    contact: [{ text: p.location }, { text: p.phone }, { text: p.email, url: "mailto:" + p.email }, ...(p.links || []).map((l) => ({ text: l.label, url: l.url }))],
+    summary: fillTemplate(ui.summary).trim(),
+    skills: skillLines().map((x) => ({ label: x.c, text: x.items.join(", ") })),
+    jobs: DATA.experience.map((job) => ({ head: `${job.title} | ${job.company}`, meta: `${job.dates} | ${job.location}`, bullets: pickBullets(job, limits[job.id]).map((b) => b.text) })),
+    certs: certLines().map((x) => ({ label: x.g, text: x.items.join(", ") })).concat(ui.showTrailhead && DATA.trailhead ? [{ label: "Trailhead", text: DATA.trailhead }] : []),
+    education: DATA.education.map((e) => ({ degree: e.degree, rest: `${e.school} | ${e.dates}` })),
+  };
+}
+function loadDocx() {
+  if (window.docx) return Promise.resolve();
+  return new Promise((res, rej) => { const s = document.createElement("script"); s.src = "vendor/docx.iife.js"; s.onload = res; s.onerror = () => rej(new Error("Could not load the Word library")); document.head.append(s); });
+}
+function resumeFileName(ext) {
+  const preset = DATA.presets[DATA.ui.preset]?.name || "Custom";
+  return `${DATA.profile.name} Resume - ${preset}`.replace(/[\/:*?"<>|]/g, "-").replace(/\s+/g, " ") + ext;
+}
+async function downloadWord() {
+  const btn = $("#download-word"); const label = btn.textContent; btn.textContent = "Preparing..."; btn.disabled = true;
+  try {
+    await loadDocx();
+    const { Document, Packer, Paragraph, TextRun, ExternalHyperlink, BorderStyle, LevelFormat, AlignmentType } = window.docx;
+    const m = buildModel(LAST_LIMITS);
+    const ACC = "1F4E79", MUTED = "4A4A4A", F = "Calibri";
+    const run = (text, o = {}) => new TextRun({ text, font: F, ...o });
+    const heading = (t) => new Paragraph({ spacing: { before: 200, after: 80 }, keepNext: true,
+      border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: ACC, space: 1 } },
+      children: [run(t.toUpperCase(), { bold: true, size: 24, color: ACC })] });
+    const labelled = (l, t) => new Paragraph({ spacing: { after: 30 }, children: [run(l + ": ", { bold: true }), run(t)] });
+    const contactRuns = [];
+    m.contact.filter((c) => c.text).forEach((c, i) => {
+      if (i) contactRuns.push(run(" | ", { color: MUTED, size: 20 }));
+      const r = run(c.text, { color: MUTED, size: 20 });
+      contactRuns.push(c.url ? new ExternalHyperlink({ link: c.url, children: [r] }) : r);
+    });
+    const kids = [
+      new Paragraph({ spacing: { after: 20 }, children: [run(m.name, { bold: true, size: 48, color: ACC })] }),
+      new Paragraph({ spacing: { after: 40 }, children: [run(m.headline, { bold: true, size: 24 })] }),
+      new Paragraph({ spacing: { after: 40 }, children: contactRuns }),
+    ];
+    if (m.summary) kids.push(heading("Summary"), new Paragraph({ spacing: { after: 30 }, children: [run(m.summary)] }));
+    if (m.skills.length) kids.push(heading("Skills"), ...m.skills.map((s) => labelled(s.label, s.text)));
+    kids.push(heading("Experience"));
+    for (const j of m.jobs) {
+      kids.push(new Paragraph({ spacing: { before: 140 }, keepNext: true, children: [run(j.head, { bold: true, size: 22 })] }));
+      kids.push(new Paragraph({ spacing: { after: 40 }, keepNext: true, children: [run(j.meta, { italics: true, color: MUTED, size: 20 })] }));
+      for (const b of j.bullets) kids.push(new Paragraph({ numbering: { reference: "bul", level: 0 }, spacing: { after: 30 }, children: [run(b)] }));
+    }
+    if (m.certs.length) kids.push(heading("Certifications"), ...m.certs.map((c) => labelled(c.label, c.text)));
+    if (m.education.length) kids.push(heading("Education"), ...m.education.map((e) => new Paragraph({ children: [run(e.degree, { bold: true }), run(" | " + e.rest)] })));
+    const doc = new Document({
+      creator: m.name, title: `${m.name} Resume`,
+      styles: { default: { document: { run: { font: F, size: 21, color: "1A1A1A" }, paragraph: { spacing: { line: 252 } } } } },
+      numbering: { config: [{ reference: "bul", levels: [{ level: 0, format: LevelFormat.BULLET, text: "\u2022", alignment: AlignmentType.LEFT,
+        style: { paragraph: { indent: { left: 240, hanging: 180 } } } }] }] },
+      sections: [{ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 624, bottom: 567, left: 1077, right: 1077 } } }, children: kids }],
+    });
+    const blob = await Packer.toBlob(doc);
+    const a = h("a", { href: URL.createObjectURL(blob), download: resumeFileName(".docx") });
+    document.body.append(a); a.click(); a.remove();
+  } catch (e) { alert("Could not create the Word file: " + e.message); }
+  finally { btn.textContent = label; btn.disabled = false; }
+}
 function renderResume(limits = {}) {
   const p = DATA.profile, ui = DATA.ui;
   const contact = [p.location, p.phone, `<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>`]
@@ -201,6 +268,7 @@ function render() {
       renderResume(limits);
     }
   }
+  LAST_LIMITS = limits;
   checkFit(trimmed);
 }
 
@@ -528,12 +596,12 @@ function initApp() {
     DATA = normalize(d); saveNow(); renderAllEditors();
   });
   $("#download").addEventListener("click", () => {
-    const preset = DATA.presets[DATA.ui.preset]?.name || "Custom";
     const old = document.title;
-    document.title = `${DATA.profile.name} Resume - ${preset}`.replace(/[\/:*?"<>|]/g, "-");
+    document.title = resumeFileName("");
     window.print();
     setTimeout(() => (document.title = old), 1000);
   });
+  $("#download-word").addEventListener("click", downloadWord);
   window.addEventListener("resize", () => requestAnimationFrame(render));
   document.fonts?.ready.then(() => requestAnimationFrame(render));
 }

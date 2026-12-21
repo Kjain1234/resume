@@ -10,6 +10,7 @@ Pick a role preset, move the technology sliders, or paste a job posting, and it 
 |---|---|
 | `index.html`, `app.js`, `style.css` | The app |
 | `data.json` | Your resume data: profile, experience bullets, skills, certifications, presets |
+| `vendor/` | docx library (MIT license) used for the Word download |
 | `fonts/` | Carlito font (SIL Open Font License), so PDFs look the same everywhere |
 | `.nojekyll` | Tells GitHub Pages to serve the files as they are |
 
@@ -20,6 +21,7 @@ Note: the repo is public, so `data.json` (including your phone and email) can be
 - **Generate:** pick a preset (RCA / CPQ, Service Cloud, DevOps / Copado, General), or move the sliders. 0 hides a technology and 5 makes it the focus. The badge shows whether the resume still fits on one page.
 - **Match a job:** paste the posting and click *Match to posting*. The sliders and headline adjust, and the site lists terms in the posting that your resume does not mention yet.
 - **Download PDF:** click *Download PDF* and choose **Save as PDF**. Under *More settings*, untick *Headers and footers*.
+- **Download Word:** click *Download Word* to get an editable .docx with the same content.
 - **Add skills or achievements:** use the Skills and Experience tabs, and tag each one with technologies so it shows up when those are weighted.
 - **Save a preset:** after tuning sliders, headline and summary, click *Save as preset*.
 
